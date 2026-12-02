@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-02
+
 ### Added
 - Замер субагентов: каждый вызов агента записывается в `.forge/log/agents.jsonl` — агент, запрошенные модель и effort, режим, время, токены (вход с кэшем и выход) и число вызовов инструментов. Пишут два новых хука: `PostToolUse` на `Agent` и `SubagentStop`. Промпты не сохраняются, без профиля ничего не пишется; каталог `log/` уже исключён из git. См. [«Хуки»](docs/ru/hooks.md#замер-субагентов).
 - `forge stats [--since 7d] [--json]` — сводка по ролям: запуски, медиана и p90 времени, средние токены и вызовы инструментов. Роль определяется по агенту и паре `model/effort` в таблице режима; вызовы без `forge route` идут отдельной строкой — видно, где агент работал на модели по умолчанию. См. [«CLI»](docs/ru/cli.md#forge-stats).
@@ -363,7 +365,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/lunasy26/forge/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/lunasy26/forge/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/lunasy26/forge/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lunasy26/forge/compare/v0.8.0...v0.9.0
