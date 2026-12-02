@@ -6,7 +6,6 @@ url: https://lunasy26.github.io
 baseurl: /forge
 lang: en
 theme: jekyll-theme-primer
-image: /docs/assets/social-preview.png
 plugins:
   - jekyll-relative-links
   - jekyll-optional-front-matter
@@ -26,5 +25,9 @@ exclude:
   - bin/
   - config/
   - test/
-  - package.json
   - docs/assets/make-demo.mjs
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /docs/assets/social-preview.png
