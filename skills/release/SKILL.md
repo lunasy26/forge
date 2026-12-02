@@ -1,11 +1,14 @@
 ---
 name: release
 description: Use when the user asks to release, cut a version or publish a release of a project that has a CHANGELOG (the profile has a `release` section).
+argument-hint: "[major|minor|patch|x.y.z]"
 ---
 
 # forge:release
 
 A release writes a version into the changelog, version files, a commit and a tag — and what follows (push, publishing, deployment) reaches other people and can't be taken back quietly. `forge release` does the mechanical part the same way every time; this skill adds the judgement around it and keeps the user in charge of every step that leaves the machine. Talk to the user in their language.
+
+Arguments: `$ARGUMENTS`. A level or an exact `x.y.z` here is the user's choice for step 3: preview with it instead of the suggested level, and still show the suggestion if it differs. Empty means none.
 
 ## Steps
 

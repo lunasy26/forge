@@ -1,6 +1,7 @@
 ---
 name: finish
 description: Use when a branch is done and reviewed and the user wants to wrap it up — merge it, open a pull request, or "finish the branch".
+argument-hint: "[base-branch]"
 ---
 
 # forge:finish
@@ -12,7 +13,7 @@ The CLI never merges, pushes or deletes anything itself: you run its commands wi
 ## Steps
 
 1. **Stage.** If there is an active task (`forge state get task`), run `forge state set stage finish`. If the project has a remote, run `git fetch` first. Fetch changes no local branch: it only updates `origin/<base>`, which lets `forge finish` notice that the local base itself is out of date (`base-stale`).
-2. **Check.** Run `forge finish --json` (add `--base <branch>` only if the user names one). It runs the full check over the files of the branch and records it like `forge verify`.
+2. **Check.** Run `forge finish --json` (add `--base <branch>` only if the user names one; arguments of this skill, `$ARGUMENTS`, name it when not empty). It runs the full check over the files of the branch and records it like `forge verify`.
 3. **Fix what is `fail`.** Report each one as printed, then:
    - `dirty` — show `git status --short` and offer to commit (a conventional message from the diff) only with the user's OK; never stash or discard their changes.
    - `verify-failed` — this is a bug to fix, not a step to skip: fix it like any failing check, then re-run step 2.

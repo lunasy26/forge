@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use to review a finished change before it is committed or merged — after forge:execute, for any risky (tier 3) work, or when the user asks for a review of the current changes.
+description: Use to review a finished local change (the branch's diff against its base and uncommitted work, not a GitHub pull request) before it is committed or merged — after forge:execute, for any risky (tier 3) work, or when the user asks for a review of the current changes.
 ---
 
 # forge:review
