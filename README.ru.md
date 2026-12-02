@@ -209,7 +209,7 @@ forge заменяет Superpowers и конфликтует с ним. Если
 2. **`forge doctor`.** Строки `✗` в его выводе — то, что нужно поправить (например, команда проверки, которой нет в `PATH`).
 3. **`/forge:docs`**, если в проекте нет `AGENTS.md`: `/forge:init` предложит его в конце. Скилл готовит черновик [агентских файлов](docs/ru/agent-docs.md#схема-файлов) по проекту и ничего не пишет без твоего «да». Если не хватает только ссылок `CLAUDE.md`, `/forge:init` предложит `forge docs --fix`.
 4. **Обычная работа.** Мелкие правки делай как обычно — [линт](docs/ru/hooks.md#формат-и-линт-после-правок) и [проверка](docs/ru/hooks.md#автопроверка-при-завершении-хода) сработают сами. `/forge:mode eco|normal|max` выбирает [таблицу моделей](docs/ru/routing.md#модели-по-режимам).
-5. **Фича на несколько файлов**: `/forge:plan` (спека и план задач, ждёт «да»), затем `/forge:execute` и `/forge:review`. См. [Скиллы](docs/ru/skills.md).
+5. **Фича на несколько файлов**: при желании `/forge:grill` (допрос по плану, по одному вопросу), затем `/forge:plan` (спека и план задач, ждёт «да»), затем `/forge:execute` и `/forge:review`. См. [Скиллы](docs/ru/skills.md).
 
 <p align="right"><a href="#readme-top">↑ наверх</a></p>
 
@@ -228,7 +228,7 @@ forge заменяет Superpowers и конфликтует с ним. Если
 | [Контекст в начале сессии](docs/ru/hooks.md#контекст-в-начале-сессии) | До 600 символов: режим, проверки, активная задача, предупреждения |
 | [Профиль](docs/ru/profile.md) | `.forge/profile.json` со схемой JSON; автоопределение стека для Node/TS, Python, Swift, Go и Rust |
 | [Маршрутизация моделей](docs/ru/routing.md) | Модель и effort для каждой роли из таблицы `eco`/`normal`/`max`, проверенной инвариантами; псевдонимы можно [сопоставить с другими моделями](docs/ru/routing.md#другие-модели); `forge doctor` проверяет настройку моделей |
-| [Скиллы](docs/ru/skills.md) | `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`, `/forge:docs`, `/forge:release`, `/forge:finish` |
+| [Скиллы](docs/ru/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:review`, `/forge:docs`, `/forge:release`, `/forge:finish` |
 | [CLI forge](docs/ru/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `doctor` |
 
 <p align="right"><a href="#readme-top">↑ наверх</a></p>

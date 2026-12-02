@@ -209,7 +209,7 @@ forge replaces Superpowers and conflicts with it. If `superpowers@…` is enable
 2. **`forge doctor`.** Its `✗` lines are what to fix, for example a verification command that isn't on `PATH`.
 3. **`/forge:docs`**, if the project has no `AGENTS.md`: `/forge:init` offers it at the end. It drafts the [agent files](docs/en/agent-docs.md#layout) from the project and writes nothing without your yes. If only the `CLAUDE.md` links are missing, `/forge:init` offers `forge docs --fix` instead.
 4. **Day to day.** Small edits — work as usual: [lint](docs/en/hooks.md#format-and-lint) and [verification](docs/en/hooks.md#verification-on-stop) fire on their own. `/forge:mode eco|normal|max` picks the [model table](docs/en/routing.md#models-by-mode).
-5. **A feature across several files**: `/forge:plan` (spec and task plan, waits for your yes), then `/forge:execute`, then `/forge:review`. See [Skills](docs/en/skills.md).
+5. **A feature across several files**: optionally `/forge:grill` (an interview about the plan, one question at a time), then `/forge:plan` (spec and task plan, waits for your yes), then `/forge:execute`, then `/forge:review`. See [Skills](docs/en/skills.md).
 
 <p align="right"><a href="#readme-top">↑ back to top</a></p>
 
@@ -228,7 +228,7 @@ forge replaces Superpowers and conflicts with it. If `superpowers@…` is enable
 | [Session start context](docs/en/hooks.md#session-start-context) | Up to 600 characters: mode, checks, active task, warnings |
 | [Profile](docs/en/profile.md) | `.forge/profile.json` with a JSON Schema; stack detection for Node/TS, Python, Swift, Go and Rust |
 | [Model routing](docs/en/routing.md) | Model and effort per subagent role from the `eco`/`normal`/`max` table, checked by invariants; aliases can be [mapped to other models](docs/en/routing.md#using-other-models); `forge doctor` checks the model setup |
-| [Skills](docs/en/skills.md) | `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`, `/forge:docs`, `/forge:release`, `/forge:finish` |
+| [Skills](docs/en/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:review`, `/forge:docs`, `/forge:release`, `/forge:finish` |
 | [forge CLI](docs/en/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `doctor` |
 
 <p align="right"><a href="#readme-top">↑ back to top</a></p>

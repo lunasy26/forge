@@ -10,6 +10,7 @@ Skills are Claude Code [skills](https://code.claude.com/docs/en/skills) shipped 
 
 - [`/forge:init`](#forgeinit)
 - [`/forge:mode`](#forgemode)
+- [`/forge:grill`](#forgegrill)
 - [`/forge:plan`](#forgeplan)
 - [`/forge:execute`](#forgeexecute)
 - [`/forge:docs`](#forgedocs)
@@ -33,12 +34,19 @@ Skills are Claude Code [skills](https://code.claude.com/docs/en/skills) shipped 
 
 Shows or switches the [mode and its table](routing.md#models-by-mode).
 
+## `/forge:grill`
+
+- **Invoked by:** the user only, as `/forge:grill [idea, spec path or topic]`.
+- **Artifacts and state:** none — it writes no files and changes no state.
+
+An interview about a plan before `/forge:plan`: one question at a time, branch by branch through the decision tree, until everything that changes the design is settled. Each question says why it matters and gives a recommended answer, so a "yes" is enough. What the code can answer it finds out through `scout` instead of asking. With no argument it takes the idea from the conversation or the active task's spec. It ends with a list of decisions with reasons, assumptions and open questions, then offers `/forge:plan` (which uses the decisions in place of its own questions and writes them into the spec) or, when a spec already exists, an update of its decisions — only with the user's OK. `/forge:plan` itself offers `/forge:grill` for tier 3 work and when three questions aren't enough.
+
 ## `/forge:plan`
 
 - **Invoked by:** the model (a feature or a change across several files) or the user.
 - **Artifacts and state:** the spec and the plan at the paths of the profile's [`work`](profile.md#profile-fields) (by default `.forge/work/<slug>/spec.md` and `plan.md`, out of git), which the skill gets from `forge work <slug>`; `task.slug`, `stage: plan`, `tier` 2 (3 if [`risky_paths`](profile.md#profile-fields) are touched), `artifacts.spec`, `artifacts.plan`.
 
-Context through `scout`, up to three questions, a spec of up to ~40 lines, a task plan with [roles](routing.md#roles), checks and groups for parallel runs ([format](#plan-task-format)); waits for a yes.
+Context through `scout`, up to three questions (after [`/forge:grill`](#forgegrill) only about what it left open), a spec of up to ~40 lines, a task plan with [roles](routing.md#roles), checks and groups for parallel runs ([format](#plan-task-format)); waits for a yes.
 
 ## `/forge:execute`
 
