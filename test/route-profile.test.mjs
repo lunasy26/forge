@@ -60,6 +60,11 @@ test('agent files exist, match the normal-mode table and respect tool limits', (
   }
   const scoutTools = frontmatter(join(PLUGIN_ROOT, 'agents', 'scout.md')).tools;
   assert.doesNotMatch(scoutTools, /Edit|Write|Bash/);
+  // scout only reads: the codebase, plus library docs and the web
+  const scoutList = scoutTools.split(',').map((s) => s.trim());
+  const readOnly = ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'];
+  for (const tool of scoutList) assert.ok(readOnly.includes(tool), `scout must not get ${tool}`);
+  for (const tool of ['WebFetch', 'WebSearch']) assert.ok(scoutList.includes(tool), `scout needs ${tool}`);
   const reviewerTools = frontmatter(join(PLUGIN_ROOT, 'agents', 'reviewer.md')).tools;
   assert.doesNotMatch(reviewerTools, /Edit|Write/);
 });

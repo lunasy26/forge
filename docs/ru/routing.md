@@ -21,7 +21,7 @@
 
 | Роль | Кто исполняет | Для чего |
 |---|---|---|
-| `scout` | `forge:scout` (Read, Grep, Glob) | Найти и прочитать код, вернуть выжимку с `path:line` |
+| `scout` | `forge:scout` (Read, Grep, Glob, WebFetch, WebSearch) | Найти и прочитать код или документацию библиотеки нужной версии, вернуть выжимку с `path:line` и ссылками; в веб-запросы — только публичные имена, не код проекта |
 | `mechanic` | `forge:implementer` | Правка по точной инструкции |
 | `implementer` | `forge:implementer` (Read, Grep, Glob, Edit, Write, Bash) | Задача плана |
 | `senior` | `forge:implementer` | Задача, которую нельзя описать до конца или где ошибка дорога; первый повтор после падения implementer |
@@ -68,7 +68,7 @@
 - reviewer не слабее implementer; senior не слабее implementer; reviewer не слабее senior; debugger не слабее senior;
 - в `eco` нет `fable`.
 
-Тесты дополнительно требуют, чтобы во встроенной таблице senior был строго сильнее implementer, frontmatter агентов совпадал со строкой `normal`, у scout не было Edit, Write и Bash, а у reviewer — Edit и Write.
+Тесты дополнительно требуют, чтобы во встроенной таблице senior был строго сильнее implementer, frontmatter агентов совпадал со строкой `normal`, у scout были только инструменты чтения (Read, Grep, Glob, WebFetch, WebSearch), а у reviewer — Edit и Write.
 
 ## Переопределения из профиля
 

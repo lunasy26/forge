@@ -21,7 +21,7 @@ Each role gets a model and effort from the current mode's table. forge doesn't t
 
 | Role | Who runs it | What for |
 |---|---|---|
-| `scout` | `forge:scout` (Read, Grep, Glob) | Find and read code, return a summary with `path:line` |
+| `scout` | `forge:scout` (Read, Grep, Glob, WebFetch, WebSearch) | Find and read code or the docs of a library at the version in use, return a summary with `path:line` and links; web queries carry only public names, never the project's code |
 | `mechanic` | `forge:implementer` | An edit from precise instructions |
 | `implementer` | `forge:implementer` (Read, Grep, Glob, Edit, Write, Bash) | A plan task |
 | `senior` | `forge:implementer` | A task that can't be fully specified or where a mistake is expensive; the first retry after an implementer failure |
@@ -68,7 +68,7 @@ If `debugger` doesn't manage either, the skill stops and tells the user what is 
 - reviewer is not weaker than implementer; senior is not weaker than implementer; reviewer is not weaker than senior; debugger is not weaker than senior;
 - `eco` has no `fable`.
 
-The tests additionally require that in the built-in table senior is strictly stronger than implementer, the agents' frontmatter matches the `normal` row, scout has no Edit, Write and Bash, and reviewer has no Edit and Write.
+The tests additionally require that in the built-in table senior is strictly stronger than implementer, the agents' frontmatter matches the `normal` row, scout has only reading tools (Read, Grep, Glob, WebFetch, WebSearch), and reviewer has no Edit and Write.
 
 ## Routing overrides
 
