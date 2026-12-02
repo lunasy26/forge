@@ -28,6 +28,7 @@
       "additionalProperties": false,
       "properties": {
         "scout": { "$ref": "#/$defs/route" },
+        "researcher": { "$ref": "#/$defs/route" },
         "mechanic": { "$ref": "#/$defs/route" },
         "implementer": { "$ref": "#/$defs/route" },
         "senior": { "$ref": "#/$defs/route" },

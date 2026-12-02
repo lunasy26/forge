@@ -22,6 +22,7 @@
 | Роль | Кто исполняет | Для чего |
 |---|---|---|
 | `scout` | `forge:scout` (Read, Grep, Glob, WebFetch, WebSearch) | Найти и прочитать код или документацию библиотеки нужной версии, вернуть выжимку с `path:line` и ссылками; в веб-запросы — только публичные имена, не код проекта |
+| `researcher` | `forge:scout` | Вопрос, ответ на который вне репозитория: документация библиотеки или внешнего API, различия версий. Тот же агент, что у scout, но сильнее модель: на запутанной документации несовместимых версий слабая модель ошибается |
 | `mechanic` | `forge:implementer` | Правка по точной инструкции |
 | `implementer` | `forge:implementer` (Read, Grep, Glob, Edit, Write, Bash) | Задача плана |
 | `senior` | `forge:implementer` | Задача, которую нельзя описать до конца или где ошибка дорога; первый повтор после падения implementer |
@@ -34,6 +35,7 @@
 | Роль | eco | normal | max |
 |---|---|---|---|
 | scout | haiku / low | haiku / low | sonnet / medium |
+| researcher | sonnet / low | sonnet / medium | opus / medium |
 | mechanic | sonnet / low | sonnet / medium | sonnet / high |
 | implementer | sonnet / medium | sonnet / high | opus / high |
 | senior | sonnet / high | opus / high | opus / xhigh |
@@ -45,7 +47,7 @@
 
 ## Как скиллы вызывают роль
 
-Скилл выполняет [`forge route <role>`](cli.md#команды) и получает `role=… mode=… agent=… model=… effort=…`, затем вызывает агента из `agent=` с этими `model` и `effort`; при `agent=main` работу делает сама сессия. Поэтому `/forge:mode eco` меняет модели следующих вызовов без правки файлов агентов. `model` и `effort` во frontmatter агентов равны строке `normal` и нужны только как запасной вариант, если агента вызвали без них. У `mechanic` и `senior` своего файла нет: без `forge route` они получают значения implementer — `sonnet/high`, то есть senior окажется слабее, чем по таблице.
+Скилл выполняет [`forge route <role>`](cli.md#команды) и получает `role=… mode=… agent=… model=… effort=…`, затем вызывает агента из `agent=` с этими `model` и `effort`; при `agent=main` работу делает сама сессия. Поэтому `/forge:mode eco` меняет модели следующих вызовов без правки файлов агентов. `model` и `effort` во frontmatter агентов равны строке `normal` и нужны только как запасной вариант, если агента вызвали без них. У `mechanic` и `senior` своего файла нет: без `forge route` они получают значения implementer — `sonnet/high`, то есть senior окажется слабее, чем по таблице. Так же и `researcher`: без `forge route` он получит значения scout — `haiku/low`.
 
 ## Лестница повторов
 
@@ -65,10 +67,10 @@
 `checkTable` в `lib/route.mjs`, для каждого режима:
 
 - у каждой роли значение `model/effort` с известной моделью и effort; неизвестных ролей нет;
-- reviewer не слабее implementer; senior не слабее implementer; reviewer не слабее senior; debugger не слабее senior;
+- reviewer не слабее implementer; senior не слабее implementer; reviewer не слабее senior; debugger не слабее senior; researcher не слабее scout;
 - в `eco` нет `fable`.
 
-Тесты дополнительно требуют, чтобы во встроенной таблице senior был строго сильнее implementer, frontmatter агентов совпадал со строкой `normal`, у scout были только инструменты чтения (Read, Grep, Glob, WebFetch, WebSearch), а у reviewer — Edit и Write.
+Тесты дополнительно требуют, чтобы во встроенной таблице senior был строго сильнее implementer, а researcher — строго сильнее scout, frontmatter агентов совпадал со строкой `normal`, у scout были только инструменты чтения (Read, Grep, Glob, WebFetch, WebSearch), а у reviewer не было Edit и Write.
 
 ## Переопределения из профиля
 

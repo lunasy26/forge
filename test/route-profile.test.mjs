@@ -292,6 +292,30 @@ test('senior routes to the implementer agent, strictly above implementer in ever
   assert.equal(effectiveTable(routing, { normal: { scout: 'haiku/medium' } }).table.normal.senior, 'opus/high');
 });
 
+test('researcher routes to the scout agent, strictly above scout in every mode', () => {
+  const { table } = effectiveTable(routing, {});
+  assert.deepEqual(resolveRoute(routing, table, 'normal', 'researcher'), {
+    role: 'researcher', mode: 'normal', agent: 'forge:scout', model: 'sonnet', effort: 'medium',
+  });
+  assert.equal(table.eco.researcher, 'sonnet/low');
+  assert.equal(table.max.researcher, 'opus/medium');
+  for (const mode of ['eco', 'normal', 'max']) {
+    assert.ok(compareStrength(routing, parseEntry(table[mode].researcher), parseEntry(table[mode].scout)) > 0, mode);
+  }
+});
+
+test('overrides that make researcher weaker than scout are rejected', () => {
+  const weak = effectiveTable(routing, { normal: { researcher: 'haiku/low', scout: 'sonnet/low' } });
+  assert.match(weak.warnings.join(), /researcher .* слабее scout/);
+  assert.equal(weak.table.normal.researcher, 'sonnet/medium');
+  assert.deepEqual(effectiveTable(routing, { normal: { researcher: 'haiku/low' } }).warnings, []);
+});
+
+test('schema routingMode lists exactly the roles of routing.json', () => {
+  const schema = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'config', 'profile.schema.json'), 'utf8'));
+  assert.deepEqual(Object.keys(schema.$defs.routingMode.properties).sort(), Object.keys(routing.roles).sort());
+});
+
 test('overrides that break the senior ladder are rejected', () => {
   const flat = effectiveTable(routing, { normal: { senior: 'sonnet/medium' } });
   assert.match(flat.warnings.join(), /senior .* слабее implementer/);

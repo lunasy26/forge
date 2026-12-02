@@ -22,6 +22,7 @@ Each role gets a model and effort from the current mode's table. forge doesn't t
 | Role | Who runs it | What for |
 |---|---|---|
 | `scout` | `forge:scout` (Read, Grep, Glob, WebFetch, WebSearch) | Find and read code or the docs of a library at the version in use, return a summary with `path:line` and links; web queries carry only public names, never the project's code |
+| `researcher` | `forge:scout` | A question whose answer is outside the repository: the docs of a library or external API, differences between versions. The same agent as scout with a stronger model: on tangled docs of incompatible versions a weak model goes wrong |
 | `mechanic` | `forge:implementer` | An edit from precise instructions |
 | `implementer` | `forge:implementer` (Read, Grep, Glob, Edit, Write, Bash) | A plan task |
 | `senior` | `forge:implementer` | A task that can't be fully specified or where a mistake is expensive; the first retry after an implementer failure |
@@ -34,6 +35,7 @@ Each role gets a model and effort from the current mode's table. forge doesn't t
 | Role | eco | normal | max |
 |---|---|---|---|
 | scout | haiku / low | haiku / low | sonnet / medium |
+| researcher | sonnet / low | sonnet / medium | opus / medium |
 | mechanic | sonnet / low | sonnet / medium | sonnet / high |
 | implementer | sonnet / medium | sonnet / high | opus / high |
 | senior | sonnet / high | opus / high | opus / xhigh |
@@ -45,7 +47,7 @@ Strength is compared by model first (`haiku` < `sonnet` < `opus` < `fable`), the
 
 ## How skills dispatch a role
 
-A skill runs [`forge route <role>`](cli.md#commands) and gets `role=… mode=… agent=… model=… effort=…`, then calls the agent from `agent=` with that `model` and `effort`; with `agent=main` the session does the work itself. That is why `/forge:mode eco` changes the models of the next calls without editing agent files. `model` and `effort` in the agents' frontmatter equal the `normal` row and are only a fallback for when an agent is called without them. `mechanic` and `senior` have no file of their own: without `forge route` they get the implementer values — `sonnet/high`, so senior would end up weaker than the table says.
+A skill runs [`forge route <role>`](cli.md#commands) and gets `role=… mode=… agent=… model=… effort=…`, then calls the agent from `agent=` with that `model` and `effort`; with `agent=main` the session does the work itself. That is why `/forge:mode eco` changes the models of the next calls without editing agent files. `model` and `effort` in the agents' frontmatter equal the `normal` row and are only a fallback for when an agent is called without them. `mechanic` and `senior` have no file of their own: without `forge route` they get the implementer values — `sonnet/high`, so senior would end up weaker than the table says. The same goes for `researcher`: without `forge route` it gets the scout values — `haiku/low`.
 
 ## Retry ladder
 
@@ -65,10 +67,10 @@ If `debugger` doesn't manage either, the skill stops and tells the user what is 
 `checkTable` in `lib/route.mjs`, for every mode:
 
 - every role has a `model/effort` value with a known model and effort; there are no unknown roles;
-- reviewer is not weaker than implementer; senior is not weaker than implementer; reviewer is not weaker than senior; debugger is not weaker than senior;
+- reviewer is not weaker than implementer; senior is not weaker than implementer; reviewer is not weaker than senior; debugger is not weaker than senior; researcher is not weaker than scout;
 - `eco` has no `fable`.
 
-The tests additionally require that in the built-in table senior is strictly stronger than implementer, the agents' frontmatter matches the `normal` row, scout has only reading tools (Read, Grep, Glob, WebFetch, WebSearch), and reviewer has no Edit and Write.
+The tests additionally require that in the built-in table senior is strictly stronger than implementer and researcher strictly stronger than scout, the agents' frontmatter matches the `normal` row, scout has only reading tools (Read, Grep, Glob, WebFetch, WebSearch), and reviewer has no Edit and Write.
 
 ## Routing overrides
 

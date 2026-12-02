@@ -3,6 +3,7 @@
   "efforts": ["low", "medium", "high", "xhigh", "max"],
   "roles": {
     "scout": { "agent": "scout" },
+    "researcher": { "agent": "scout" },
     "mechanic": { "agent": "implementer" },
     "implementer": { "agent": "implementer" },
     "senior": { "agent": "implementer" },
@@ -13,6 +14,7 @@
   "modes": {
     "eco": {
       "scout": "haiku/low",
+      "researcher": "sonnet/low",
       "mechanic": "sonnet/low",
       "implementer": "sonnet/medium",
       "senior": "sonnet/high",
@@ -22,6 +24,7 @@
     },
     "normal": {
       "scout": "haiku/low",
+      "researcher": "sonnet/medium",
       "mechanic": "sonnet/medium",
       "implementer": "sonnet/high",
       "senior": "opus/high",
@@ -31,6 +34,7 @@
     },
     "max": {
       "scout": "sonnet/medium",
+      "researcher": "opus/medium",
       "mechanic": "sonnet/high",
       "implementer": "opus/high",
       "senior": "opus/xhigh",

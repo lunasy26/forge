@@ -1,6 +1,6 @@
 ---
 name: scout
-description: Read-only explorer. Use to find where something lives in the codebase, read the relevant parts and return a compact summary with file:line references, or to look up how a library, framework or external API works in its current docs, so the main session doesn't load whole files or doc pages into its context. Pass the model and effort printed by `forge route scout`; without them it runs at the normal-mode defaults.
+description: Read-only explorer. Use to find where something lives in the codebase, read the relevant parts and return a compact summary with file:line references, or to look up how a library, framework or external API works in its current docs, so the main session doesn't load whole files or doc pages into its context. Pass the model and effort printed by `forge route scout` for codebase questions and `forge route researcher` for library docs and the web; without them it runs at the normal-mode scout defaults.
 tools: Read, Grep, Glob, WebFetch, WebSearch
 model: haiku
 effort: low

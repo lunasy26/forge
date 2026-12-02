@@ -117,7 +117,7 @@ Wraps up a finished branch: `git fetch` (when there is a remote), then [`forge f
   depends: -
 ```
 
-`role` is `implementer`, `mechanic`, `senior` or `scout`; `senior` is at most a third of the plan's tasks. Agents don't commit, push or switch branches — git stays with the main session.
+`role` is `implementer`, `mechanic`, `senior`, `scout` or `researcher`; `senior` is at most a third of the plan's tasks. Agents don't commit, push or switch branches — git stays with the main session.
 
 ## Limitations
 

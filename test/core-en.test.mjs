@@ -49,6 +49,8 @@ test('en: routing invariants and errors are English', () => {
   assert.ok(errors.some((e) => /reviewer \(.+\) is weaker than implementer/.test(e)));
   const senior = checkTable(routing, mergeTable(routing, { normal: { implementer: 'opus/high', senior: 'sonnet/low' } }));
   assert.ok(senior.some((e) => /^normal: senior \(sonnet\/low\) is weaker than implementer \(opus\/high\) — raise routing\.normal\.senior/.test(e)), senior.join('\n'));
+  const researcher = checkTable(routing, mergeTable(routing, { normal: { researcher: 'haiku/low', scout: 'sonnet/low' } }));
+  assert.ok(researcher.some((e) => /^normal: researcher \(haiku\/low\) is weaker than scout \(sonnet\/low\) — raise routing\.normal\.researcher/.test(e)), researcher.join('\n'));
   const { warnings } = effectiveTable(routing, { eco: { reviewer: 'nope' } });
   assert.ok(warnings.length > 0);
   assert.equal(warnings.filter((w) => CYRILLIC.test(w)).length, 0);
