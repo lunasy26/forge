@@ -233,8 +233,9 @@ forge replaces Superpowers and conflicts with it. If `superpowers@…` is enable
 | [Session start context](docs/en/hooks.md#session-start-context) | Up to 600 characters: mode, checks, active task, warnings |
 | [Profile](docs/en/profile.md) | `.forge/profile.json` with a JSON Schema; stack detection for Node/TS, Python, Swift, Go and Rust |
 | [Model routing](docs/en/routing.md) | Model and effort per subagent role from the `eco`/`normal`/`max` table, checked by invariants; aliases can be [mapped to other models](docs/en/routing.md#using-other-models); `forge doctor` checks the model setup |
+| [Subagent metrics](docs/en/hooks.md#subagent-metrics) | Every subagent call is logged locally (agent, model, effort, time, tokens, tool calls); `forge stats` sums it up by role and shows calls made without `forge route` |
 | [Skills](docs/en/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:tdd`, `/forge:debug`, `/forge:review`, `/forge:security`, `/forge:docs`, `/forge:release`, `/forge:finish` |
-| [forge CLI](docs/en/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `doctor` |
+| [forge CLI](docs/en/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `stats`, `doctor` |
 
 <p align="right"><a href="#readme-top">↑ back to top</a></p>
 

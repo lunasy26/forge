@@ -233,8 +233,9 @@ forge заменяет Superpowers и конфликтует с ним. Если
 | [Контекст в начале сессии](docs/ru/hooks.md#контекст-в-начале-сессии) | До 600 символов: режим, проверки, активная задача, предупреждения |
 | [Профиль](docs/ru/profile.md) | `.forge/profile.json` со схемой JSON; автоопределение стека для Node/TS, Python, Swift, Go и Rust |
 | [Маршрутизация моделей](docs/ru/routing.md) | Модель и effort для каждой роли из таблицы `eco`/`normal`/`max`, проверенной инвариантами; псевдонимы можно [сопоставить с другими моделями](docs/ru/routing.md#другие-модели); `forge doctor` проверяет настройку моделей |
+| [Замер субагентов](docs/ru/hooks.md#замер-субагентов) | Каждый вызов субагента записывается локально (агент, модель, effort, время, токены, вызовы инструментов); `forge stats` сводит это по ролям и показывает вызовы без `forge route` |
 | [Скиллы](docs/ru/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:tdd`, `/forge:debug`, `/forge:review`, `/forge:security`, `/forge:docs`, `/forge:release`, `/forge:finish` |
-| [CLI forge](docs/ru/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `doctor` |
+| [CLI forge](docs/ru/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `stats`, `doctor` |
 
 <p align="right"><a href="#readme-top">↑ наверх</a></p>
 

@@ -27,6 +27,7 @@ The hooks and the skills call `forge` for everything deterministic; you can run 
 | `forge release [major\|minor\|patch\|x.y.z] [--date YYYY-MM-DD] [--json]` | [Preview](releases.md#the-forge-release-command) of a release: level and reason, `current → next`, files, tag, commit; changes nothing | 0; 1 — nothing to release or another refusal, or no `release` section; 2 — usage error |
 | `forge release <major\|minor\|patch\|x.y.z> --yes [--date YYYY-MM-DD] [--json]` | [Cuts the release](releases.md#what-apply-does-and-refuses): changelog, version files, commit `chore(release): x.y.z`, annotated tag; rolls back on failure; never pushes | 0; 1 — refused or failed (the files are restored); 2 — usage error, or no level given |
 | `forge finish [--base <branch>] [--no-verify] [--json]` | [Whether the branch is ready to integrate](#forge-finish): checks, the full check over the files of the branch (recorded like `forge verify`) and the commands for the flow in `git.flow`; changes nothing in git | 0 — ready (warnings allowed); 1 — there is a ✗, or no profile; 2 — usage error |
+| `forge stats [--since <N>d\|<N>h] [--json]` | [Subagent summary](#forge-stats) by role: runs, median and p90 time, average tokens and tool calls; `--since` limits the period; `--json` prints `{since, runs, roles}` | 0; 2 — bad `--since` or unknown argument |
 | `forge doctor` | Node, plugin and project paths, [profile validity](profile.md#broken-profile), executables of the verification commands, git excludes, the [routing table](routing.md#routing-overrides), the [models setup](routing.md#checking-the-setup) (the `Models:` line: gateway, provider, alias mapping, forced subagent model and effort), [agent files](agent-docs.md#the-forge-docs-command), the [changelog](releases.md#changelog-checks) (with a `release` section), [Superpowers](../../README.md#superpowers-conflict), recent [hook errors](hooks.md#fail-open-and-fail-closed) | always 0 |
 | `forge help`, `-h`, `--help`, no arguments | Help | 0 |
 
@@ -49,6 +50,35 @@ Gathers everything needed before integrating a finished branch and prints the ex
 - **merge commands, in this order:** `git switch <base>`, `git merge <branch>`; with `origin` — `git push origin <base>` (a base under `git.protected_branches` gets the note `base-protected`: the guard will refuse the push); if the branch has an upstream — `git push <remote> --delete <remote-branch>` (the remote and branch name it tracks); last, `git branch -d <branch>` — after the remote delete, because with an upstream behind the branch `git branch -d` refuses. When the base is checked out in another worktree — `git -C <path> merge <branch>`, the pushes with the same `-C`, and no local deletion (note `branch-in-worktree`; a dirty base worktree — `base-worktree-dirty`).
 - **pr commands:** `git push -u origin <branch>`, `gh pr create --base <base> --head <branch> --fill`; notes `no-origin`, `no-gh`, `not-github`.
 - The text shows the commands of the flow in `git.flow` (both lists when it is `null`). `--json` prints `{ok, branch, base, base_source, flow, ahead, behind, checks: [{id, level, message}], verify: {ok, summary, failed_step} | null, steps: {merge, pr}: [{cmd, cwd}], notes: [{id, flow, message}]}` — always with both flows' lists.
+
+## `forge stats`
+
+Reads the log written by [subagent metrics](hooks.md#subagent-metrics) and shows, per role: runs (finished/total), median and p90 time, average input (including cache reads and writes), average output and the average number of tool calls. Time is the median and p90, tokens and tool calls are averages; all of it over finished runs only.
+
+Claude Code's events carry no role, so it is inferred: the role in the [table](routing.md#models-by-mode) of the mode the call ran in whose agent and `model/effort` pair match. Special rows:
+
+- **without forge route** — the call had no `model`, so it was made without [`forge route`](routing.md#how-skills-dispatch-a-role) and the agent ran on its defaults (for `senior` and `researcher` that is weaker than the table);
+- **no call record** — there is a `stop` line but no `dispatch` line: the `Agent` call was interrupted or failed (Claude Code then sends no `PostToolUse`), the hook didn't write the line, or rotation took it away; the role is unknown;
+- **off the table** — `model/effort` match no role of that agent (for example, a profile override changed after the call);
+- only `effort` missing — the role is matched by model alone: with some main models (seen with haiku) the `Agent` tool takes no effort;
+- several roles joined with `|` — they share a table entry and can't be told apart;
+- agents that aren't forge's (`Explore`, `general-purpose` and others) are listed under their own names.
+
+The table is the current one, with profile overrides; the mode is the one in effect at the call. Example:
+
+```
+Subagent runs: 5, all time
+
+role                 runs  median     p90  avg input  avg output  avg tools
+scout                 2/2     21s     35s      18.5k        1.1k          7
+implementer           1/1  3m 05s  3m 05s      90.0k        7.0k         31
+researcher            1/1  1m 35s  1m 35s      48.0k        2.6k         14
+without forge route   1/1  4m 00s  4m 00s     120.0k        9.0k         40
+```
+
+Below the table come a line on how the columns are computed and hints when there are runs "without forge route", "no call record", "off the table" or with a transcript over 20 MB.
+
+`--json` prints `{since, runs, roles}`: `since` is the `--since` value or `null`, `runs` is the number of runs in the period, `roles` are the table rows in the same order, each `{role, runs, done, ms_median, ms_p90, input_avg, output_avg, tools_avg, big}` (time in ms, tokens as numbers, `null` when there are no finished runs; `big` counts runs without tokens because their transcript is over 20 MB). In `role` the special rows are keys, not labels: `unrouted` (without forge route), `unknown` (no call record), `off-table` (off the table).
 
 ## Message language
 

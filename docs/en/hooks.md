@@ -14,6 +14,7 @@ Each hook is `node hooks/<name>.mjs`: it reads the event JSON on stdin and write
 - [Format and lint](#format-and-lint)
 - [Verification on Stop](#verification-on-stop)
 - [Reminders at the end of a turn](#reminders-at-the-end-of-a-turn)
+- [Subagent metrics](#subagent-metrics)
 - [Message language](#message-language)
 - [Limitations](#limitations)
 
@@ -25,6 +26,8 @@ Each hook is `node hooks/<name>.mjs`: it reads the event JSON on stdin and write
 | `PreToolUse` | `Bash\|PowerShell` | `pre-bash.mjs` | [Bash guard](guards.md#bash-guard) or, for the PowerShell tool, [PowerShell guard](guards.md#powershell-guard): git and recursive delete (`rm -r`, `Remove-Item -Recurse`): `deny` or `ask` with a reason | 10 |
 | `PreToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `pre-edit.mjs` | [File guard](guards.md#file-guard): `deny` for `protected_files` | 10 |
 | `PostToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `post-edit.mjs` | Appends the path to the [edit journal](state.md#edit-journal) `.forge/edits.jsonl`; does nothing without a profile | 10 |
+| `PostToolUse` | `Agent\|Task` | `post-agent.mjs` | [Subagent metrics](#subagent-metrics): a `dispatch` line — the agent, the requested `model` and `effort`, the mode; does nothing without a profile | 10 |
+| `SubagentStop` | — | `subagent-stop.mjs` | [Subagent metrics](#subagent-metrics): a `stop` line — time, tokens and tool calls from the subagent's transcript; does nothing without a profile | 10 |
 | `PostToolBatch` | — | `post-batch.mjs` | [`format` and `lint`](#format-and-lint) on the files changed since the last run | 180 |
 | `Stop` | — | `stop.mjs` | [`verify.steps`](#verification-on-stop) if there were edits since the last check; then, over one window of edits, the [reminder about agent files](agent-docs.md#agent-docs-reminder) (commands or structure changed), the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) (only with a `release` section) and the [reminder to add a test](#tdd-reminder) (only with `tdd: required`); the reasons go into one block | 600 |
 
@@ -130,6 +133,17 @@ forge: code changed in this task (lib/a.mjs, lib/b.mjs), but no test did, and th
 ```
 
 Claude answers with a test, or tells you honestly why this change needs none (documentation, configuration, a refactor that existing tests already cover). The reminder keeps no memory of its own: the window cursor moves to the end of the journal on every stop, so the same edits are never seen twice, and the next edits open a new window. After a failed check the cursor stays put, so the reminder comes with the next passing one (or at once when the check is off or skipped). Like the other reminders, it doesn't see changes made only through Bash.
+
+## Subagent metrics
+
+So that the choice of role and model for a piece of work rests on data rather than a hunch, forge records every subagent call in `.forge/log/agents.jsonl` (the `log/` directory is already [excluded from git](profile.md#what-init-writes)). [`forge stats`](cli.md#commands) shows the summary.
+
+A call is made of two events, joined by the agent id:
+
+- **`PostToolUse` on `Agent`** (`Task` in older Claude Code) — a `dispatch` line: the agent (`subagent_type`), the requested `model` and `effort`, the model Claude Code resolved, forge's mode at the time of the call, whether it runs in the background, and the `description` cut to 80 characters. The prompt is not stored. This event carries no totals: agents run in the background by default.
+- **`SubagentStop`** — a `stop` line: duration (from the first to the last timestamp in the subagent's transcript), model, tokens (input, cache write, cache read, output), the number of tool calls and model responses. With streaming one response is written as several transcript lines, so tokens are counted once per response. A transcript over 20 MB is not parsed — the line is written without tokens; parsing 20 MB takes about 100 ms, the usual few hundred kilobytes take single milliseconds.
+
+The metrics are computed right away rather than when `forge stats` runs: Claude Code deletes transcripts over time. At 1 MB the log is renamed to `agents.1.jsonl` (replacing the previous one), so the last 1–2 MB of records are kept. The events carry no role — `forge stats` infers it from the agent and the `model/effort` pair using the table of the mode the call ran in; see [`forge stats`](cli.md#forge-stats).
 
 ## Message language
 
