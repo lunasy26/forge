@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # forge:init
 
-1. Run `forge init`. It prints the detected stack, the proposed profile and notes, without writing anything.
+1. Run `forge init`. It prints the detected stack, the proposed profile and notes, without writing anything. If it says `.forge/profile.json` already exists, the profile may hold settings the user tuned by hand, and `--force` replaces the whole file: show how the existing profile differs from the proposal, and offer to edit the existing file instead. Use `--force` in step 4 only on an explicit yes to replacing it.
 2. Show the user a short summary: stack, verification steps and what runs when you finish a turn (`verify.on_stop`), protected branches, risky paths. Ask only about what the notes flag as unknown (for example an Xcode test command) or what looks wrong for this project.
 3. Ask one question: where do specs and plans live — locally in `.forge/work/` (out of git, the default), or in the repository (`docs/specs/`, `docs/plans/`, committed and reviewed with the code)? `forge init` already proposes the repository layout when those directories exist — say so in the question.
 4. Write the profile with `forge init --yes --work local|docs`, per the answer. For a different layout, or other changes, edit `.forge/profile.json` afterwards — the schema next to it gives field descriptions; `work` takes path templates with `{slug}` and an optional `{date}`.

@@ -48,12 +48,12 @@ const withTask = (dir, state) =>
 const sessionCtx = (dir, source, opts = {}) =>
   runHookScript('session-start', { cwd: dir, source }, { projectDir: dir, ...opts }).json.hookSpecificOutput.additionalContext;
 
-test('session-start: after compact or resume — next ready task from the plan and the skill for the stage', () => {
+test('session-start: after compact, resume or fork — next ready task from the plan and the skill for the stage', () => {
   const dir = projectWithCheck();
   write(dir, '.forge/work/resume/plan.md', PLAN_MD);
   withTask(dir, { stage: 'execute' });
   const line = 'Где продолжить: следующая задача T3 «Написать тесты» (выполнено 1/3); продолжай скиллом forge:execute.';
-  for (const source of ['compact', 'resume']) {
+  for (const source of ['compact', 'resume', 'fork']) {
     const ctx = sessionCtx(dir, source);
     assert.ok(ctx.split('\n').includes(line), ctx);
     assert.match(ctx, /Активная задача: resume, стадия execute, план \.forge\/work\/resume\/plan\.md\.\n/);

@@ -1,6 +1,6 @@
 ---
 name: debugger
-description: Escalation for bugs that resisted ordinary fixes or checks that keep failing. Finds the root cause systematically, fixes it and proves the fix. Use after two failed fix attempts, or for a bug whose cause is unclear.
+description: Escalation for bugs that resisted ordinary fixes or checks that keep failing. Finds the root cause systematically, fixes it and proves the fix. Use after two failed fix attempts, or for a bug whose cause is unclear. Pass the model and effort printed by `forge route debugger`; without them it runs at the normal-mode defaults.
 model: fable
 effort: high
 ---

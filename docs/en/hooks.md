@@ -21,7 +21,7 @@ Each hook is `node hooks/<name>.mjs`: it reads the event JSON on stdin and write
 
 | Event | Matcher | Script | What it does | Timeout, s |
 |---|---|---|---|---|
-| `SessionStart` | `startup\|resume\|clear\|compact` | `session-start.mjs` | [Short context](#session-start-context): mode, tier, checks, active task, after `compact`/`resume` the next plan task and skill, warnings, a line about the root agent files | 10 |
+| `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | [Short context](#session-start-context): mode, tier, checks, active task, after `compact`/`resume`/`fork` the next plan task and skill, warnings, a line about the root agent files | 10 |
 | `PreToolUse` | `Bash\|PowerShell` | `pre-bash.mjs` | [Bash guard](guards.md#bash-guard) or, for the PowerShell tool, [PowerShell guard](guards.md#powershell-guard): git and recursive delete (`rm -r`, `Remove-Item -Recurse`): `deny` or `ask` with a reason | 10 |
 | `PreToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `pre-edit.mjs` | [File guard](guards.md#file-guard): `deny` for `protected_files` | 10 |
 | `PostToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `post-edit.mjs` | Appends the path to the [edit journal](state.md#edit-journal) `.forge/edits.jsonl`; does nothing without a profile | 10 |
@@ -38,12 +38,12 @@ The exception is the guard hooks `pre-bash` and `pre-edit`: if the check itself 
 
 ## Session start context
 
-On `startup`, `resume`, `clear`, `compact`:
+On `startup`, `resume`, `clear`, `compact`, `fork`:
 
 - no profile and not a git repository — nothing, not even the Superpowers warning (the hook exits right away);
 - a git repository without a profile — one line suggesting `/forge:init`;
 - with a profile — a line with the mode (from the state, otherwise from the profile), tier, verification steps, `on_stop` and a reminder about `forge route <role>`; in a linked worktree using the main checkout's profile, the line `Profile from the main checkout <path>…` ([Profile in a worktree](profile.md#profile-in-a-worktree)); when needed, lines about the active task (slug, stage, path to the plan), a failed last check, the number of [profile errors](profile.md#broken-profile) and ignored [`routing` overrides](routing.md#routing-overrides);
-- on `compact` and `resume` with an active task — right after the task line, a line [where to pick up](#where-to-pick-up-after-compaction);
+- on `compact`, `resume` and `fork` with an active task — right after the task line, a line [where to pick up](#where-to-pick-up-after-compaction);
 - with a profile and no root `AGENTS.md` — the line `forge: no AGENTS.md: /forge:docs can create one.`; if there is a `CLAUDE.md` that doesn't import `AGENTS.md` (no `@AGENTS.md` line outside a code block) — `forge: CLAUDE.md does not import AGENTS.md: forge docs.`. Only these two files are checked, without walking directories; a `CLAUDE.md` that is a symbolic link to `AGENTS.md` counts as an import; with a correct pair there is no line;
 - the [Superpowers warning](../../README.md#superpowers-conflict), if it is enabled — in a git repository, with or without a profile.
 
@@ -51,7 +51,7 @@ The whole text is cut to 600 characters.
 
 ### Where to pick up after compaction
 
-After compaction the model keeps only a summary of the conversation and may lose track of which plan task it was on. So on `compact` and `resume` (not on `startup` or `clear`), when the [state](state.md#state-file) has `task.slug`, forge adds one line, for example:
+After compaction the model keeps only a summary of the conversation and may lose track of which plan task it was on. So on `compact`, `resume` and `fork` (a forked session continues its conversation; not on `startup` or `clear`), when the [state](state.md#state-file) has `task.slug`, forge adds one line, for example:
 
 ```text
 Where to pick up: next task T3 "Write the tests" (1/3 done); continue with forge:execute.

@@ -1,6 +1,6 @@
 ---
 name: scout
-description: Read-only explorer. Use to find where something lives in the codebase, read the relevant parts and return a compact summary with file:line references, so the main session doesn't load whole files into its context.
+description: Read-only explorer. Use to find where something lives in the codebase, read the relevant parts and return a compact summary with file:line references, so the main session doesn't load whole files into its context. Pass the model and effort printed by `forge route scout`; without them it runs at the normal-mode defaults.
 tools: Read, Grep, Glob
 model: haiku
 effort: low

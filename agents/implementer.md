@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements one task from a forge plan, or one precisely described change: edits the code, runs the task's check and reports evidence. Use for code changes the main session wants done without loading the files into its own context.
+description: Implements one task from a forge plan, or one precisely described change: edits the code, runs the task's check and reports evidence. Use for code changes the main session wants done without loading the files into its own context. Pass the model and effort printed by `forge route <role>` (mechanic, implementer or senior); without them it runs at the normal-mode implementer defaults.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: high

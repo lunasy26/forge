@@ -13,6 +13,8 @@ Whenever this skill says "dispatch <role>": run `forge route <role>`, then call 
 
 ## Steps
 
+In Claude Code's plan mode files can't be written: do steps 1–4 in your head, present the spec and the task list through ExitPlanMode, and once the user approves, write both files (steps 3–4) and record state (step 5) before executing.
+
 1. **Gather context cheaply.** Dispatch `scout` with focused questions — one scout per independent area, in parallel. Don't read many files yourself; you need conclusions, not file contents.
 2. **Clarify.** Ask the user only questions whose answers change the design — at most three, in one message. If nothing blocks you, state your assumptions instead of asking.
 3. **Spec.** Pick a kebab-case slug, run `forge work <slug>` and write the spec to the printed `spec` path, at most ~40 lines: goal, in scope / out of scope, decisions with one-line reasons, acceptance criteria. When that path is inside the repository, the spec and plan are committed with the change as a record of decisions — write them for a reader who wasn't in the session, and never delete them afterwards.

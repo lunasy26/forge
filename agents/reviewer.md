@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a change (a diff against a base ref) against its intent and returns verified findings with severity. Read-only; may run tests and checks. Use after implementation, before commit or merge.
+description: Reviews a change (a diff against a base ref) against its intent and returns verified findings with severity. Read-only; may run tests and checks. Use after implementation, before commit or merge. Pass the model and effort printed by `forge route reviewer`; without them it runs at the normal-mode defaults.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
