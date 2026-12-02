@@ -16,7 +16,6 @@ relative_links:
   enabled: true
   collections: false
 exclude:
-  - AGENTS.md
   - CLAUDE.md
   - agents/
   - skills/
