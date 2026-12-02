@@ -56,7 +56,7 @@ Context through `scout`, up to three questions (after [`/forge:grill`](#forgegri
 - **Invoked by:** the model or the user.
 - **Artifacts and state:** `[x]` marks in `plan.md`; `stage: execute`, then `review`.
 
-Ready tasks go to roles through `forge route`, tasks with disjoint files in parallel; a task is ticked only after its `check` passed (if the report doesn't show it, the skill runs it itself); the [retry ladder](routing.md#retry-ladder); at the end `forge verify` and `forge:review` (always at tier 3, at tier 2 unless the user declined).
+Ready tasks go to roles through `forge route`. A subagent costs time (it re-reads the files, the brief and the report lose detail, parallel agents share rate limits and the CPU), so the skill does a small task itself (a few lines in files it has already read, a `mechanic` task with exact instructions), gives several small ones to one agent in sequence, and runs in parallel at most three substantial tasks with disjoint files. Each agent runs only its task's `check`, not the whole suite: the full run happens once, at the end. A task is ticked only after its `check` passed (if the report doesn't show it, the skill runs it itself); the [retry ladder](routing.md#retry-ladder); at the end `forge verify` and `forge:review` (always at tier 3, at tier 2 unless the user declined).
 
 ## `/forge:tdd`
 

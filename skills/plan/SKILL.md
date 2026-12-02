@@ -36,8 +36,8 @@ In Claude Code's plan mode files can't be written: do steps 1–4 in your head, 
      - the area has no tests, so `check` can't catch logic errors.
    - `senior` is the exception: if more than a third of the tasks carry it, the tasks are too big or too vaguely described — split them.
    - Each task fits in one implementer run — roughly five files or fewer.
-   - Every task has a `check` command that proves it is done.
-   - Tasks with disjoint `files` and no dependency between them can run in parallel; say which groups in a line at the top of the plan.
+   - Every task has a `check` command that proves it is done. Keep it narrow — the task's own tests, such as one test file — not the whole suite: forge:execute runs the full suite once at the end, and full suites in parallel tasks slow each other down.
+   - Tasks with disjoint `files` and no dependency between them can run in parallel; say which groups in a line at the top of the plan. Parallel pays off only for substantial tasks: don't split work into many tiny tasks just to parallelize — each dispatch re-reads its files from scratch.
    - If `.forge/profile.json` has `"tdd": "required"`, test tasks come before the tasks that implement the behaviour.
 5. **Record state** in one command:
    `forge state set task.slug <slug> stage plan tier 2 artifacts.spec '<spec>' artifacts.plan '<plan>'` with the exact paths `forge work` printed.
