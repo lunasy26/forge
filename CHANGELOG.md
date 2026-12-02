@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-02
+
 ### Fixed
 - Форкнутая сессия теперь получает контекст forge в начале: `SessionStart` срабатывает и на источник `fork`, а при активной задаче добавляет строку «Где продолжить», как после `compact` и `resume`. См. [«Хуки»](docs/ru/hooks.md#контекст-в-начале-сессии).
 - `/forge:review` находит базу так же, как `forge finish` (`origin/HEAD`, затем `git.protected_branches`, затем вопрос пользователю), и больше не остаётся без базы при пустом списке защищённых веток.
@@ -320,7 +322,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/lunasy26/forge/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/lunasy26/forge/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/lunasy26/forge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lunasy26/forge/compare/v0.5.0...v0.6.0
