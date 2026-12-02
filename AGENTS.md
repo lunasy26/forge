@@ -27,7 +27,7 @@ forge — плагин Claude Code на Node ≥ 20 (ESM, `.mjs`, ни одно�
 | `agents/`, `skills/` | промпты ролей и скиллов; `skills/docs/` — `/forge:docs` (`SKILL.md` и `guide.md` рядом, подгружается по требованию); `skills/release/` — `/forge:release` (проверка, уровень, `forge release --yes`, push и шаги проекта только с согласия пользователя); `skills/finish/` — `/forge:finish` (`forge finish`, затем слияние или PR по `git.flow`, каждое действие с git — только с согласия пользователя, в конце `forge state reset`) |
 | `test/` | `node:test`; `helpers.mjs` — временные репозитории, запуск хуков и CLI |
 | `docs/en/`, `docs/ru/` | пользовательская справка по страницам (одинаковый набор и структура на двух языках) |
-| `docs/assets/`, `_config.yml` | витрина: анимированные демо для README (`demo-en.svg`, `demo-ru.svg` — их собирает `node docs/assets/make-demo.mjs` из настоящих текстов хуков; поменял эти тексты — пересобери), `social-preview.png` (превью для соцсетей, загружается вручную в Settings репозитория); `_config.yml` — сайт GitHub Pages из README и `docs/` (код плагина, скиллы и агенты исключены) |
+| `docs/assets/` | витрина: анимированные демо для README (`demo-en.svg`, `demo-ru.svg` — их собирает `node docs/assets/make-demo.mjs` из настоящих текстов хуков; поменял эти тексты — пересобери), `social-preview.png` (превью для соцсетей, загружается вручную в Settings репозитория) |
 | `docs/spec.md` | спецификация и решения |
 
 ## Команды

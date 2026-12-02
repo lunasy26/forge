@@ -1,6 +1,6 @@
 <a id="readme-top"></a>
 
-<p align="center"><a href="https://github.com/lunasy26/forge/blob/main/README.md">English</a> · <b>Русский</b></p>
+<p align="center"><a href="README.md">English</a> · <b>Русский</b></p>
 
 <h1 align="center">forge</h1>
 
@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="https://github.com/lunasy26/forge/actions/workflows/test.yml"><img alt="test" src="https://github.com/lunasy26/forge/actions/workflows/test.yml/badge.svg"></a>
-  <a href="https://github.com/lunasy26/forge/blob/main/CHANGELOG.md"><img alt="version" src="https://img.shields.io/badge/version-0.9.0-blue"></a>
-  <a href="https://github.com/lunasy26/forge/blob/main/LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
-  <a href="https://github.com/lunasy26/forge/blob/main/package.json"><img alt="node ≥ 20" src="https://img.shields.io/badge/node-%E2%89%A5%2020-339933"></a>
-  <a href="https://github.com/lunasy26/forge/blob/main/package.json"><img alt="dependencies: zero" src="https://img.shields.io/badge/dependencies-zero-brightgreen"></a>
+  <a href="CHANGELOG.md"><img alt="version" src="https://img.shields.io/badge/version-0.9.0-blue"></a>
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <a href="package.json"><img alt="node ≥ 20" src="https://img.shields.io/badge/node-%E2%89%A5%2020-339933"></a>
+  <a href="package.json"><img alt="dependencies: zero" src="https://img.shields.io/badge/dependencies-zero-brightgreen"></a>
   <a href="https://code.claude.com/docs/ru/plugins"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-D97757"></a>
 </p>
 
@@ -24,7 +24,7 @@
   <a href="#возможности">Возможности</a> ·
   <a href="#как-это-работает">Как это работает</a> ·
   <a href="#документация">Документация</a> ·
-  <a href="https://github.com/lunasy26/forge/blob/main/CHANGELOG.md">Изменения</a>
+  <a href="CHANGELOG.md">Изменения</a>
 </p>
 
 <p align="center">
