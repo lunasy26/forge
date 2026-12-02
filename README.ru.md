@@ -228,11 +228,12 @@ forge заменяет Superpowers и конфликтует с ним. Если
 | [Автопроверка](docs/ru/hooks.md#автопроверка-при-завершении-хода) | `verify.steps` перед завершением хода; падение не даёт завершить ход, второе подряд зовёт `debugger`, третье отпускает |
 | [Агентские файлы](docs/ru/agent-docs.md#схема-файлов) | `AGENTS.md` — источник, `CLAUDE.md` подключает его; `forge docs` проверяет схему, `/forge:docs` пишет файлы |
 | [Напоминание про агентские файлы](docs/ru/agent-docs.md#напоминание-про-агентские-файлы) | Если за ход поменялись команды или структура проекта, Claude один раз просят проверить `AGENTS.md`/`CLAUDE.md` |
+| [Напоминание про тесты](docs/ru/hooks.md#напоминание-про-тесты) | При `tdd: required`, если за ход менялся код, а тесты нет, Claude один раз просят добавить тест или объяснить, почему он не нужен |
 | [Выпуски и CHANGELOG](docs/ru/releases.md) | Включаемый раздел `release`: `forge release` проверяет журнал в формате Keep a Changelog, показывает и делает выпуск (журнал, файлы версий, коммит, тег; ничего не пушит); напоминание, если код менялся, а `[Unreleased]` пуст; `/forge:release` |
 | [Контекст в начале сессии](docs/ru/hooks.md#контекст-в-начале-сессии) | До 600 символов: режим, проверки, активная задача, предупреждения |
 | [Профиль](docs/ru/profile.md) | `.forge/profile.json` со схемой JSON; автоопределение стека для Node/TS, Python, Swift, Go и Rust |
 | [Маршрутизация моделей](docs/ru/routing.md) | Модель и effort для каждой роли из таблицы `eco`/`normal`/`max`, проверенной инвариантами; псевдонимы можно [сопоставить с другими моделями](docs/ru/routing.md#другие-модели); `forge doctor` проверяет настройку моделей |
-| [Скиллы](docs/ru/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:review`, `/forge:docs`, `/forge:release`, `/forge:finish` |
+| [Скиллы](docs/ru/skills.md) | `/forge:init`, `/forge:mode`, `/forge:grill`, `/forge:plan`, `/forge:execute`, `/forge:tdd`, `/forge:debug`, `/forge:review`, `/forge:security`, `/forge:docs`, `/forge:release`, `/forge:finish` |
 | [CLI forge](docs/ru/cli.md) | `init`, `state`, `mode`, `route`, `verify`, `docs`, `release`, `finish`, `doctor` |
 
 <p align="right"><a href="#readme-top">↑ наверх</a></p>
@@ -283,7 +284,7 @@ flowchart TD
 **Документы проекта**
 
 - [CHANGELOG.md](CHANGELOG.md) — история изменений.
-- [docs/spec.md](docs/spec.md) — спецификация и обоснование решений. Начиналась как черновик v0.1; раздел об этапах перечисляет и то, что ещё не сделано: уровни задач и `risky_paths` в хуках, `SubagentStart`, агенты `mechanic` и `architect`, скилл `debug`.
+- [docs/spec.md](docs/spec.md) — спецификация и обоснование решений. Начиналась как черновик v0.1; раздел об этапах перечисляет и то, что ещё не сделано: уровни задач и `risky_paths` в хуках, `SubagentStart`, агенты `mechanic` и `architect`.
 - [AGENTS.md](AGENTS.md) — правила разработки forge для людей и агентов.
 
 <details>

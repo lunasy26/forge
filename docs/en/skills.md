@@ -13,8 +13,11 @@ Skills are Claude Code [skills](https://code.claude.com/docs/en/skills) shipped 
 - [`/forge:grill`](#forgegrill)
 - [`/forge:plan`](#forgeplan)
 - [`/forge:execute`](#forgeexecute)
+- [`/forge:tdd`](#forgetdd)
+- [`/forge:debug`](#forgedebug)
 - [`/forge:docs`](#forgedocs)
 - [`/forge:review`](#forgereview)
+- [`/forge:security`](#forgesecurity)
 - [`/forge:release`](#forgerelease)
 - [`/forge:finish`](#forgefinish)
 - [Plan task format](#plan-task-format)
@@ -25,7 +28,7 @@ Skills are Claude Code [skills](https://code.claude.com/docs/en/skills) shipped 
 - **Invoked by:** the user only.
 - **Artifacts and state:** `.forge/profile.json`, `.forge/profile.schema.json`, `.git/info/exclude`.
 
-[Detects the stack](profile.md#stack-detection), agrees on and writes the profile, runs `forge doctor`, then `forge docs`: on `missing-root` offers `/forge:docs`, on `missing-shim` — `forge docs --fix`. If `forge init` proposed a [`release` section](releases.md#turning-it-on), says why and offers to create a missing `CHANGELOG.md`. Asks one question: where specs and plans live — locally in `.forge/work/` (the default) or in the repository (`docs/specs/`, `docs/plans/`, committed with the code); `forge init` already proposes the repository layout when those directories exist. The answer becomes `forge init --work local|docs`.
+[Detects the stack](profile.md#stack-detection), agrees on and writes the profile, runs `forge doctor`, then `forge docs`: on `missing-root` offers `/forge:docs`, on `missing-shim` — `forge docs --fix`. If `forge init` proposed a [`release` section](releases.md#turning-it-on), says why and offers to create a missing `CHANGELOG.md`. Asks two questions in one message. Where specs and plans live: locally in `.forge/work/` (the default) or in the repository (`docs/specs/`, `docs/plans/`, committed with the code); `forge init` already proposes the repository layout when those directories exist. The answer becomes `forge init --work local|docs`. How to treat TDD: `required` (tests first, and a [reminder at the end of a turn](hooks.md#tdd-reminder) when code changed without tests), `encouraged` (the default) or `off`. The answer becomes `forge init --tdd off|encouraged|required` and lands in [`tdd`](profile.md#profile-fields).
 
 ## `/forge:mode`
 
@@ -55,6 +58,20 @@ Context through `scout`, up to three questions (after [`/forge:grill`](#forgegri
 
 Ready tasks go to roles through `forge route`, tasks with disjoint files in parallel; a task is ticked only after its `check` passed (if the report doesn't show it, the skill runs it itself); the [retry ladder](routing.md#retry-ladder); at the end `forge verify` and `forge:review` (always at tier 3, at tier 2 unless the user declined).
 
+## `/forge:tdd`
+
+- **Invoked by:** the model (implementing or changing behaviour when `tdd` is `encouraged` or `required`) or the user.
+- **Artifacts and state:** none — it writes no files and changes no state.
+
+The test-first cycle, one behaviour at a time: red (the smallest test, run, must fail for the right reason: an assertion about the behaviour, not a syntax error or a broken import), green (the minimal code that passes), refactor (with the tests green). It reads [`tdd`](profile.md#profile-fields) first: `off` imposes nothing, `encouraged` follows the cycle wherever it is practical, `required` also means a [reminder at the end of a turn](hooks.md#tdd-reminder). New tests go next to the existing ones and must match [`test_paths`](profile.md#profile-fields), otherwise forge doesn't see them as tests. Code that resists a unit test (UI glue, external services) gets the nearest testable seam or a thin untested layer, said out loud. A bug fix starts with a failing test. The report shows the red output next to the green. The [`implementer`](routing.md#roles) follows the same cycle when `tdd` is not `off` and includes the failing-test output in its report.
+
+## `/forge:debug`
+
+- **Invoked by:** the model (the cause of a bug is unclear, or a check still fails after a fix attempt) or the user, as `/forge:debug [symptom or failing command]`.
+- **Artifacts and state:** none — it writes no files and changes no state.
+
+Evidence between the symptom and the change: reproduce (the exact failing command, the full error, a repeat run to see whether it is deterministic), minimise (the smallest case that still fails), ranked hypotheses tested one by one with evidence (a log line, a focused run, a comparison with a working case, `git bisect` if it used to work), no fix until the cause is shown. Then a test that fails for exactly this reason (see [`/forge:tdd`](#forgetdd)), the fix of the cause rather than the symptom, `forge verify` and removal of every temporary probe. After two failed fix attempts it stops and hands the task to the [`debugger`](routing.md#roles) role (`forge route debugger`) with both logs, the minimal reproduction and what is already ruled out. It ends with four things: the cause, the evidence, the fix and the test that guards it.
+
 ## `/forge:docs`
 
 - **Invoked by:** the model or the user.
@@ -67,7 +84,14 @@ Creates, migrates and splits [agent files](agent-docs.md#layout) by the "AGENTS.
 - **Invoked by:** the model or the user.
 - **Artifacts and state:** `.forge/work/<slug>/review.md` (without an active task — `.forge/work/review.md`); `stage: review`.
 
-The base is `git merge-base` with a protected branch; reviewer through `forge route` (a diff over ~800 lines — several in parallel, by area); re-checks blocker and major findings; shows findings by severity and asks what to fix. With a `release` section the reviewer also flags a user-visible change with no `[Unreleased]` entry.
+The base is `git merge-base` with a protected branch; reviewer through `forge route` (a diff over ~800 lines — several in parallel, by area); re-checks blocker and major findings; shows findings by severity and asks what to fix. With a `release` section the reviewer also flags a user-visible change with no `[Unreleased]` entry. For tier 3 work or when the diff touches [`risky_paths`](profile.md#profile-fields), a second reviewer runs in parallel over the [security checklist](#forgesecurity), and its confirmed findings join `review.md`.
+
+## `/forge:security`
+
+- **Invoked by:** the model (before merging work that touches authentication, input handling, secrets, files, network or deserialization) or the user, as `/forge:security [base-branch or area]`.
+- **Artifacts and state:** `.forge/work/<slug>/security.md` (without an active task — `.forge/work/security.md`); it stays in `.forge/work/` even when specs and plans are kept in the repository, because it may describe live weaknesses. The state doesn't change.
+
+A security review of the local change (the branch's diff against its base and uncommitted work, not a GitHub pull request): the base is found as in [`/forge:review`](#forgereview), the [`reviewer`](routing.md#roles) role goes through `checklist.md` next to the skill (injection, authentication and sessions, authorization and IDOR, secrets, files and paths, and more) and reports only findings with a concrete exploit scenario. If the project already has a dependency audit tool (`npm audit`, `pnpm audit`, `yarn audit`, `pip-audit`, `cargo audit`, `govulncheck`) and it is installed, the skill runs it, tells you that it may contact the network and treats the output as leads to verify; it never installs anything. Blocker and major findings are traced to the exploit before they are recorded; it shows them by severity and asks what to fix. It changes no code itself. A secret found in the diff is already a leak once pushed: the skill says to rotate it.
 
 ## `/forge:release`
 
@@ -97,4 +121,4 @@ Wraps up a finished branch: `git fetch` (when there is a remote), then [`forge f
 
 ## Limitations
 
-- `risky_paths`, task tiers and `tdd` are hints for the skills in 0.3.0; the hooks don't apply them. How the skills call roles is covered in [routing limitations](routing.md#limitations).
+- `risky_paths` and task tiers are hints for the skills; the hooks don't apply them. `tdd` is a hint too, except that `required` also turns on the [reminder at the end of a turn](hooks.md#tdd-reminder). How the skills call roles is covered in [routing limitations](routing.md#limitations).

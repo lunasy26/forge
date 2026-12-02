@@ -26,7 +26,7 @@ Each hook is `node hooks/<name>.mjs`: it reads the event JSON on stdin and write
 | `PreToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `pre-edit.mjs` | [File guard](guards.md#file-guard): `deny` for `protected_files` | 10 |
 | `PostToolUse` | `Edit\|Write\|MultiEdit\|NotebookEdit` | `post-edit.mjs` | Appends the path to the [edit journal](state.md#edit-journal) `.forge/edits.jsonl`; does nothing without a profile | 10 |
 | `PostToolBatch` | — | `post-batch.mjs` | [`format` and `lint`](#format-and-lint) on the files changed since the last run | 180 |
-| `Stop` | — | `stop.mjs` | [`verify.steps`](#verification-on-stop) if there were edits since the last check; then, over one window of edits, the [reminder about agent files](agent-docs.md#agent-docs-reminder) (commands or structure changed) and the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) (only with a `release` section); both reasons go into one block | 600 |
+| `Stop` | — | `stop.mjs` | [`verify.steps`](#verification-on-stop) if there were edits since the last check; then, over one window of edits, the [reminder about agent files](agent-docs.md#agent-docs-reminder) (commands or structure changed), the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) (only with a `release` section) and the [reminder to add a test](#tdd-reminder) (only with `tdd: required`); the reasons go into one block | 600 |
 
 What the guard hooks answer (silence, `deny` or `ask`) is described on the [Guards](guards.md) page.
 
@@ -107,12 +107,29 @@ If there are no new edits, but the last check failed and the user hasn't been to
 
 ## Reminders at the end of a turn
 
-After verification, `Stop` runs two one-shot reminders over one shared window of edits (the journal after the `docs.offset` cursor):
+After verification, `Stop` runs three one-shot reminders over one shared window of edits (the journal after the `docs.offset` cursor):
 
 - the [agent docs reminder](agent-docs.md#agent-docs-reminder) — when the turn changed commands or project structure;
-- the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) — only with a `release` section in the profile, when code changed and `[Unreleased]` has no entries.
+- the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) — only with a `release` section in the profile, when code changed and `[Unreleased]` has no entries;
+- the [TDD reminder](#tdd-reminder) — only with `tdd: required`, when code changed and no test did.
 
-If both fire, Claude gets one `block` with both reasons. Verification comes first: after a failed check there is no reminder. The details — what counts as a change, what clears a reminder, when they stay quiet — are on the pages of each reminder.
+If several fire, Claude gets one `block` with all the reasons, separated by a blank line. Verification comes first: after a failed check there is no reminder. The details — what counts as a change, what clears a reminder, when they stay quiet — are on the pages of the first two reminders; the third is below.
+
+### TDD reminder
+
+It is on only when the profile has [`tdd: "required"`](profile.md#profile-fields); with `encouraged` and `off` the hook says nothing (there the [`/forge:tdd`](skills.md#forgetdd) skill gives advice, and a rule is something that is checked mechanically). It looks at the files edited in the window and sorts each one:
+
+- **non-code** — documentation and configuration: `docs/**`, `*.md`, `**/*.md`, `.forge/**` (the non-test part of the built-in `release.ignore` list) and the built-in configuration list `.github/**`, `.claude/**`, `**/*.json`, `**/*.yml`, `**/*.yaml`, `**/*.toml`, `**/*.lock`, `**/*.ini`, `**/*.cfg`, `**/.gitignore`, `**/.gitattributes`, `**/.editorconfig`. Such files count neither as code nor as tests, even under `test/`: a note `test/README.md` or a fixture `test/data.json` is not a test, and a lone `package.json` or workflow edit asks for no test;
+- **test** — matches [`test_paths`](profile.md#profile-fields) (by default `test/**`, `tests/**`, `**/__tests__/**`, `**/*.test.*`, `**/*.spec.*`, `**/*_test.*`, `**/test_*.*`);
+- **source** — everything else.
+
+If the window has at least one source file and no test file, the turn ends with a `block`. A test edited anywhere in the window clears it, and so does a change to documentation or configuration only. The reason names up to three source files, then `and N more`:
+
+```text
+forge: code changed in this task (lib/a.mjs, lib/b.mjs), but no test did, and the profile has tdd: required. Add or update a test that covers the change and run it, or tell the user why this change needs no test.
+```
+
+Claude answers with a test, or tells you honestly why this change needs none (documentation, configuration, a refactor that existing tests already cover). The reminder keeps no memory of its own: the window cursor moves to the end of the journal on every stop, so the same edits are never seen twice, and the next edits open a new window. After a failed check the cursor stays put, so the reminder comes with the next passing one (or at once when the check is off or skipped). Like the other reminders, it doesn't see changes made only through Bash.
 
 ## Message language
 

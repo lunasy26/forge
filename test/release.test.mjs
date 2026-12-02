@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareSemver, parseSemver, readVersion, readVersions, unreleasedGap, writeVersion } from '../lib/release.mjs';
+import { DEFAULT_RELEASE_IGNORE } from '../lib/profile.mjs';
 import * as semver from '../lib/semver.mjs';
 import { headSha, isClean, latestVersionTag, listTags, mergeBase, tagExists } from '../lib/git.mjs';
 import { git, gitRepo, tempDir, write } from './helpers.mjs';
@@ -281,4 +282,13 @@ test('unreleasedGap: relevant files with an empty [Unreleased]; null for ignored
   assert.equal(unreleasedGap(dir, null, ['src/a.js']), null);
   write(dir, 'CHANGELOG.md', '# Changelog\n\n## [Unreleased]\n\n### Fixed\n- y\n');
   assert.equal(unreleasedGap(dir, release, ['src/a.js']), null);
+});
+
+test('unreleasedGap: Go and Python test-only edits with the default ignore list need no entry', () => {
+  const dir = tempDir();
+  write(dir, 'CHANGELOG.md', '# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-01-01\n\n### Added\n- x\n');
+  const release = { changelog: './CHANGELOG.md', ignore: [...DEFAULT_RELEASE_IGNORE], remind: false };
+  assert.equal(unreleasedGap(dir, release, ['pkg/x_test.go']), null);
+  assert.equal(unreleasedGap(dir, release, ['py/test_y.py', 'tests/test_z.py']), null);
+  assert.deepEqual(unreleasedGap(dir, release, ['pkg/x_test.go', 'pkg/x.go']), { changelog: 'CHANGELOG.md', relevant: ['pkg/x.go'] });
 });

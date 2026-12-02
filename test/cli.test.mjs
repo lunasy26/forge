@@ -28,6 +28,34 @@ test('init: preview without writing, then write profile, schema and git excludes
   assert.equal(git(dir, 'status', '--porcelain', '--', '.forge/state.json'), '', 'state is ignored by git');
 });
 
+test('init --tdd: written to the profile, kept by the preview hint, bad value fails', () => {
+  const dir = gitRepo();
+  write(dir, 'package.json', { scripts: { test: 'node -e ""' } });
+  const read = () => JSON.parse(readFileSync(join(dir, '.forge', 'profile.json'), 'utf8'));
+
+  const preview = runCli(['init', '--tdd', 'required'], { cwd: dir });
+  assert.equal(preview.code, 0, preview.stderr);
+  assert.match(preview.stdout, /"tdd": "required"/);
+  assert.match(preview.stdout.trimEnd(), /Записать: forge init --yes --tdd required$/);
+  assert.equal(existsSync(join(dir, '.forge', 'profile.json')), false);
+  assert.match(runCli(['init', '--tdd=off', '--work', 'docs'], { cwd: dir }).stdout.trimEnd(), /forge init --yes --work docs --tdd off$/);
+
+  assert.equal(runCli(['init', '--yes', '--tdd', 'required'], { cwd: dir }).code, 0);
+  assert.equal(read().tdd, 'required');
+  assert.equal(runCli(['init', '--yes', '--force', '--tdd=off'], { cwd: dir }).code, 0);
+  assert.equal(read().tdd, 'off');
+  assert.equal(runCli(['init', '--yes', '--force'], { cwd: dir }).code, 0);
+  assert.equal(read().tdd, 'encouraged');
+
+  const bad = runCli(['init', '--tdd', 'strict', '--yes', '--force'], { cwd: dir });
+  assert.notEqual(bad.code, 0);
+  assert.match(bad.stderr, /--tdd принимает off, encouraged или required \(got "strict"\)/);
+  assert.equal(read().tdd, 'encouraged', 'a bad value writes nothing');
+  const missing = runCli(['init', '--tdd'], { cwd: dir });
+  assert.notEqual(missing.code, 0);
+  assert.match(missing.stderr, /--tdd принимает off, encouraged или required$/m);
+});
+
 test('mode and route: switching mode changes the routed models', () => {
   const dir = gitRepo();
   writeProfile(dir, {});

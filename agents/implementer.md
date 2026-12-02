@@ -17,6 +17,7 @@ The caller gives you the task, the files involved, a check command, constraints 
 - Stay inside the task. Touch files outside the listed ones only when the task can't be done otherwise, and say so in the report.
 - Match the existing code style and patterns. Don't refactor unrelated code.
 - If the caller says tests come first (TDD), write the failing test, run it and see it fail, then implement.
+- If the task's `tdd` setting is encouraged or required, follow the forge:tdd cycle (failing test first, then the code) and include the failing-test output in the report. With `off`, write tests as the task's check requires.
 - Run the task's check before you finish. If none was given, run `forge verify --fast`. If it fails, fix and re-run; after two failed attempts, stop and report what you saw.
 - If a forge hook blocks an action (protected file, protected branch), don't work around it — report it.
 - Never commit, push or switch branches. The caller owns git.

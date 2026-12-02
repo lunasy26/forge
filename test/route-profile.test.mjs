@@ -4,7 +4,7 @@ import { setLang } from '../lib/i18n.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkTable, compareStrength, effectiveTable, loadRouting, mergeTable, parseEntry, resolveRoute } from '../lib/route.mjs';
-import { GIT_FLOWS, DEFAULT_PROTECTED_FILES, DEFAULT_RELEASE_IGNORE, defaultProfile, loadProfile } from '../lib/profile.mjs';
+import { GIT_FLOWS, DEFAULT_PROTECTED_FILES, DEFAULT_RELEASE_IGNORE, DEFAULT_TEST_PATHS, defaultProfile, loadProfile } from '../lib/profile.mjs';
 import { matchList } from '../lib/glob.mjs';
 import { PLUGIN_ROOT, tempDir, write, writeProfile } from './helpers.mjs';
 
@@ -240,9 +240,38 @@ test('DEFAULT_RELEASE_IGNORE covers tests, docs, markdown and .forge', () => {
   const ignored = (p) => matchList(p, DEFAULT_RELEASE_IGNORE) !== null;
   for (const p of [
     'test/a.mjs', 'tests/a.py', 'pkg/__tests__/a.js', 'src/a.test.ts', 'src/a.spec.js',
-    'docs/a.txt', 'README.md', 'sub/dir/NOTES.md', '.forge/state.json', 'CHANGELOG.md',
+    'pkg/x_test.go', 'py/test_y.py', 'test_z.py', 'docs/a.txt', 'README.md', 'sub/dir/NOTES.md', '.forge/state.json', 'CHANGELOG.md',
   ]) assert.ok(ignored(p), p);
   for (const p of ['lib/a.mjs', 'src/index.ts', 'package.json']) assert.ok(!ignored(p), p);
+});
+
+test('DEFAULT_TEST_PATHS matches test files of common stacks and nothing else', () => {
+  const isTest = (p) => matchList(p, DEFAULT_TEST_PATHS) !== null;
+  for (const p of [
+    'src/a.test.ts', 'a.test.ts', 'pkg/x_test.go', 'tests/test_api.py', 'test_api.py', 'pkg/test_api.py',
+    '__tests__/a.js', 'src/__tests__/a.js', 'src/a.spec.js', 'test/a.mjs', 'tests/a.py',
+  ]) assert.ok(isTest(p), p);
+  for (const p of ['src/a.ts', 'src/testing.go', 'lib/contest.py', 'README.md', 'src/latest.js']) assert.ok(!isTest(p), p);
+});
+
+test('test_paths: default, override, validation', () => {
+  assert.deepEqual(defaultProfile().test_paths, DEFAULT_TEST_PATHS);
+  assert.notEqual(defaultProfile().test_paths, DEFAULT_TEST_PATHS, 'defaults are copied, not shared');
+
+  const dir = tempDir();
+  assert.deepEqual(loadProfile(dir).profile.test_paths, DEFAULT_TEST_PATHS);
+
+  writeProfile(dir, { test_paths: ['spec/**', '**/*Spec.kt'] });
+  const ok = loadProfile(dir);
+  assert.deepEqual(ok.profile.test_paths, ['spec/**', '**/*Spec.kt']);
+  assert.deepEqual(ok.errors, []);
+
+  for (const bad of ['spec/**', ['spec/**', 5], ['spec/**', ''], ['  '], { a: 1 }]) {
+    writeProfile(dir, { test_paths: bad });
+    const r = loadProfile(dir);
+    assert.deepEqual(r.profile.test_paths, DEFAULT_TEST_PATHS, JSON.stringify(bad));
+    assert.ok(r.errors.some((e) => e.startsWith('test_paths: массив непустых строк')), JSON.stringify(bad));
+  }
 });
 
 test('senior routes to the implementer agent, strictly above implementer in every mode', () => {

@@ -1,6 +1,7 @@
 // Stop: if code changed since the last verification, verify before letting the turn end;
-// then, once per window of edits, remind to re-check the agent files if commands or structure changed
-// and to fill [Unreleased] of the changelog if code changed while it is empty — one block for both.
+// then, once per window of edits, remind to re-check the agent files if commands or structure changed,
+// to fill [Unreleased] of the changelog if code changed while it is empty, and (tdd: required) to add a test
+// if code changed while no test did — one block for all of them.
 import { verifyAndRecord } from '../lib/cli.mjs';
 import { docsReminder } from '../lib/docs.mjs';
 import { editsSize, filesSince, maybeRotate } from '../lib/edits.mjs';
@@ -10,6 +11,7 @@ import { initLang } from '../lib/lang.mjs';
 import { loadProfile } from '../lib/profile.mjs';
 import { releaseMemory, releaseReminder, rememberRelease } from '../lib/release.mjs';
 import { loadState, updateState } from '../lib/state.mjs';
+import { tddReminder } from '../lib/tdd.mjs';
 import { logError, runHook } from '../lib/util.mjs';
 import { failureReport, shellMissingNotice } from '../lib/verify.mjs';
 
@@ -95,10 +97,11 @@ function releasePart(root, profile, files, state) {
  * Reminders over one shared window of edits: the edits since state.docs.offset (the one window cursor, kept
  * under its historical key so verifyAndRecord rotates it too). The cursor always moves to the end of the log.
  * No cursor yet (first stop after an update) → only set it. A cursor past the end (log truncated) or negative
- * → read from 0. The agent-docs and release reminders read the same files; each one's error is logged and
- * does not cost the other. Returns the joined reason or null.
+ * → read from 0. The agent-docs, release and tdd reminders read the same files; each one's error is logged and
+ * does not cost the others. The tdd reminder keeps no memory: the cursor has already moved past these files,
+ * so it fires at most once per window. Returns the joined reason or null.
  */
-function remindersOnStop(root, profile, { docs, release }) {
+function remindersOnStop(root, profile, { docs, release, tdd }) {
   const state = loadState(root);
   const size = editsSize(root);
   const prev = isObject(state.docs) ? state.docs : {};
@@ -130,10 +133,17 @@ function remindersOnStop(root, profile, { docs, release }) {
       logError(root, 'stop:release', err);
     }
   }
+  if (tdd) {
+    try {
+      reasons.push(tddReminder(root, profile, files));
+    } catch (err) {
+      logError(root, 'stop:tdd', err);
+    }
+  }
   return reasons.filter(Boolean).join('\n\n') || null;
 }
 
-/** Both reminders are off: drop the window cursor so a stale one never holds the log's rotation. */
+/** All reminders are off: drop the window cursor so a stale one never holds the log's rotation. */
 function dropWindowCursor(root) {
   const state = loadState(root);
   const next = state.docs === undefined ? state : updateState(root, (s) => {
@@ -182,10 +192,14 @@ runHook('stop', async (input, root) => {
   }
 
   // Reminders must never cost the verify result: an error is logged and the turn ends as verify decided.
-  const on = { docs: profile.docs.remind !== false, release: Boolean(profile.release) && profile.release.remind !== false };
+  const on = {
+    docs: profile.docs.remind !== false,
+    release: Boolean(profile.release) && profile.release.remind !== false,
+    tdd: profile.tdd === 'required',
+  };
   let reason = null;
   try {
-    if (on.docs || on.release) reason = remindersOnStop(root, profile, on);
+    if (on.docs || on.release || on.tdd) reason = remindersOnStop(root, profile, on);
     else dropWindowCursor(root);
   } catch (err) {
     logError(root, 'stop:reminders', err);
