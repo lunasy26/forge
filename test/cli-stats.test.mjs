@@ -170,3 +170,16 @@ test('help lists forge stats', () => {
   const r = runCli(['help'], { cwd: gitRepo() });
   assert.match(r.stdout, /forge stats \[--since <N>d\|<N>h\] \[--json\]\s+статистика субагентов/);
 });
+
+test('stats: escape sequences and control characters in an agent name never reach the terminal', () => {
+  const dir = gitRepo();
+  writeProfile(dir, {});
+  const now = Date.now();
+  const evil = 'Evil\x1b[2J\x1b]0;pwned\x07\rname';
+  appendAgentRecord(dir, dispatch('e1', evil, null, null, now - 1000));
+  appendAgentRecord(dir, stop('e1', evil, now - 500));
+  const res = runCli(['stats'], { cwd: dir });
+  assert.equal(res.code, 0);
+  assert.doesNotMatch(res.stdout, /[\x00-\x08\x0b-\x1f\x7f]/); // only \n and \t may remain
+  assert.match(res.stdout, /Evil\]0;pwnedname/);
+});
