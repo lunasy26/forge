@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-02
+
 ### Added
 - Роль `researcher` — вопросы, ответ на которые вне репозитория: документация библиотеки или внешнего API, различия версий. Исполняет тот же агент `scout`, но на более сильной модели: `sonnet/low` в `eco`, `sonnet/medium` в `normal`, `opus/medium` в `max`; поиск по коду остаётся на дешёвом `scout`. Новый инвариант таблицы: researcher не слабее scout. `/forge:plan` зовёт `researcher`, когда работа зависит от внешней библиотеки. См. [«Маршрутизация»](docs/ru/routing.md#роли).
 
@@ -357,7 +359,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/lunasy26/forge/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/lunasy26/forge/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lunasy26/forge/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lunasy26/forge/compare/v0.7.1...v0.8.0
