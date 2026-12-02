@@ -183,3 +183,16 @@ test('stats: escape sequences and control characters in an agent name never reac
   assert.doesNotMatch(res.stdout, /[\x00-\x08\x0b-\x1f\x7f]/); // only \n and \t may remain
   assert.match(res.stdout, /Evil\]0;pwnedname/);
 });
+
+test('stats: bidi overrides, zero-width and line-separator characters in an agent name are dropped', () => {
+  const dir = gitRepo();
+  writeProfile(dir, {});
+  const now = Date.now();
+  const evil = 'ab‮dc⁦x⁩​‏﻿  ­z';
+  appendAgentRecord(dir, dispatch('b1', evil, null, null, now - 1000));
+  appendAgentRecord(dir, stop('b1', evil, now - 500));
+  const res = runCli(['stats'], { cwd: dir });
+  assert.equal(res.code, 0);
+  assert.doesNotMatch(res.stdout, /[\p{Cf}\p{Zl}\p{Zp}]/u);
+  assert.match(res.stdout, /abdcxz/);
+});
