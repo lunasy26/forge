@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-02
+
 ### Added
 - `/forge:tdd` — цикл «тест сначала»: минимальный тест запускается и падает по правильной причине, затем минимальный код, затем уборка на зелёных тестах; исправление бага начинается с падающего теста, в отчёте красный вывод рядом с зелёным. Читает поле `tdd` профиля: при `off` ничего не навязывает. См. [«Скиллы»](docs/ru/skills.md#forgetdd).
 - Напоминание про тесты в `Stop` при `tdd: required`: если за ход менялся код, а тесты нет, ход не завершается, пока Claude не добавит тест или не объяснит, почему он не нужен. Срабатывает один раз на окно правок, общее с напоминаниями про агентские файлы и про `[Unreleased]` (причины идут одним блоком); при `encouraged` и `off` молчит. Документация и конфиги (`.github/**`, `*.json`, `*.yml`, `*.toml`, lock-файлы и подобные) кодом не считаются. См. [«Хуки»](docs/ru/hooks.md#напоминание-про-тесты).
@@ -348,7 +350,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/lunasy26/forge/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lunasy26/forge/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lunasy26/forge/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/lunasy26/forge/compare/v0.7.0...v0.7.1
