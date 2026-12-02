@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-02
+
 ### Added
 - `/forge:grill` — допрос по плану перед `/forge:plan`: по одному вопросу за раз с рекомендуемым ответом, ветка за веткой по дереву решений, факты из кода — через `scout`. В конце — список решений, допущений и открытых вопросов, которые `/forge:plan` берёт вместо своих вопросов и записывает в спеку. Вызывается только пользователем; файлов не пишет. См. [«Скиллы»](docs/ru/skills.md#forgegrill).
 
@@ -328,7 +330,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/lunasy26/forge/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lunasy26/forge/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/lunasy26/forge/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/lunasy26/forge/compare/v0.6.0...v0.7.0
