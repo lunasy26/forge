@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" role="img" aria-label="Bash git push --force origin main: forge: pushing to the protected branch &quot;main&quot; is forbidden (git.protected_branches). Work in a separate branch and suggest a PR or a merge to the user. | Bash git commit -m &quot;wip&quot;: forge: the commit would include what looks like a secret: config.js:1 — AWS access key. Take it out of the index and keep secrets in a file git ignores — or confirm if it is intentional. | Edit .env: forge: file &quot;.env&quot; is protected (pattern &quot;.env&quot; in protected_files). Do not edit it; if the change is really needed, ask the user. | Stop Claude tries to end the turn: forge: the check before finishing failed.
+✗ cart › applies the 10% discount: expected 90, got 100
+Fix it and finish again.">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;fill:#d4d4d8;opacity:0}
+.prompt{fill:#a78bfa}.tool{fill:#7dd3fc;font-weight:600}.cmd{fill:#f4f4f5}.dim{fill:#a1a1aa;font-style:italic}
+.deny{fill:#f87171;font-weight:600}.ask{fill:#fbbf24;font-weight:600}.block{fill:#fb923c;font-weight:600}
+.msg{fill:#d4d4d8}.fail{fill:#fca5a5}.title{fill:#a1a1aa;font-size:13px;opacity:1}
+@keyframes k0{0%,3.33%{opacity:0}4.72%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r0{animation:k0 18s linear infinite}
+@keyframes k1{0%,9.44%{opacity:0}10.83%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r1{animation:k1 18s linear infinite}
+@keyframes k2{0%,9.44%{opacity:0}10.83%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r2{animation:k2 18s linear infinite}
+@keyframes k3{0%,21.11%{opacity:0}22.50%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r3{animation:k3 18s linear infinite}
+@keyframes k4{0%,27.22%{opacity:0}28.61%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r4{animation:k4 18s linear infinite}
+@keyframes k5{0%,27.22%{opacity:0}28.61%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r5{animation:k5 18s linear infinite}
+@keyframes k6{0%,27.22%{opacity:0}28.61%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r6{animation:k6 18s linear infinite}
+@keyframes k7{0%,38.89%{opacity:0}40.28%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r7{animation:k7 18s linear infinite}
+@keyframes k8{0%,45.00%{opacity:0}46.39%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r8{animation:k8 18s linear infinite}
+@keyframes k9{0%,45.00%{opacity:0}46.39%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r9{animation:k9 18s linear infinite}
+@keyframes k10{0%,56.67%{opacity:0}58.06%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r10{animation:k10 18s linear infinite}
+@keyframes k11{0%,62.78%{opacity:0}64.17%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r11{animation:k11 18s linear infinite}
+@keyframes k12{0%,62.78%{opacity:0}64.17%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r12{animation:k12 18s linear infinite}
+@keyframes k13{0%,62.78%{opacity:0}64.17%,92.22%{opacity:1}95.56%,100%{opacity:0}}.r13{animation:k13 18s linear infinite}
+@media (prefers-reduced-motion:reduce){text{animation:none!important;opacity:1}}
+</style>
+<rect width="900" height="390" rx="10" fill="#18181b"/>
+<rect width="900" height="34" rx="10" fill="#27272a"/><rect y="24" width="900" height="10" fill="#27272a"/>
+<circle cx="20" cy="17" r="6" fill="#f87171"/><circle cx="40" cy="17" r="6" fill="#fbbf24"/><circle cx="60" cy="17" r="6" fill="#4ade80"/>
+<text class="title" x="450" y="22" text-anchor="middle">Claude Code + forge</text>
+<text class="r0" x="22" y="52" xml:space="preserve"><tspan class="prompt">❯ </tspan><tspan class="tool">Bash</tspan>  <tspan class="cmd">git push --force origin main</tspan></text>
+<text class="r1" x="22" y="72" xml:space="preserve"><tspan class="deny">  deny    </tspan> <tspan class="msg">forge: pushing to the protected branch &quot;main&quot; is forbidden (git.protected_branches). Work</tspan></text>
+<text class="r2" x="22" y="92" xml:space="preserve">           <tspan class="msg">in a separate branch and suggest a PR or a merge to the user.</tspan></text>
+<text class="r3" x="22" y="124" xml:space="preserve"><tspan class="prompt">❯ </tspan><tspan class="tool">Bash</tspan>  <tspan class="cmd">git commit -m &quot;wip&quot;</tspan></text>
+<text class="r4" x="22" y="144" xml:space="preserve"><tspan class="ask">  ask     </tspan> <tspan class="msg">forge: the commit would include what looks like a secret: config.js:1 — AWS access key.</tspan></text>
+<text class="r5" x="22" y="164" xml:space="preserve">           <tspan class="msg">Take it out of the index and keep secrets in a file git ignores — or confirm if it is</tspan></text>
+<text class="r6" x="22" y="184" xml:space="preserve">           <tspan class="msg">intentional.</tspan></text>
+<text class="r7" x="22" y="216" xml:space="preserve"><tspan class="prompt">❯ </tspan><tspan class="tool">Edit</tspan>  <tspan class="cmd">.env</tspan></text>
+<text class="r8" x="22" y="236" xml:space="preserve"><tspan class="deny">  deny    </tspan> <tspan class="msg">forge: file &quot;.env&quot; is protected (pattern &quot;.env&quot; in protected_files). Do not edit it; if</tspan></text>
+<text class="r9" x="22" y="256" xml:space="preserve">           <tspan class="msg">the change is really needed, ask the user.</tspan></text>
+<text class="r10" x="22" y="288" xml:space="preserve"><tspan class="prompt">❯ </tspan><tspan class="tool">Stop</tspan>  <tspan class="dim">Claude tries to end the turn</tspan></text>
+<text class="r11" x="22" y="308" xml:space="preserve"><tspan class="block">  block   </tspan> <tspan class="msg">forge: the check before finishing failed.</tspan></text>
+<text class="r12" x="22" y="328" xml:space="preserve">           <tspan class="fail">✗ cart › applies the 10% discount: expected 90, got 100</tspan></text>
+<text class="r13" x="22" y="348" xml:space="preserve">           <tspan class="msg">Fix it and finish again.</tspan></text>
+</svg>

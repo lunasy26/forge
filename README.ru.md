@@ -27,6 +27,10 @@
   <a href="CHANGELOG.md">Изменения</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/demo-ru.svg" width="900" alt="forge в Claude Code: force push в main запрещён, коммит с ключом AWS требует подтверждения, правка .env запрещена, а ход не завершится, пока падает тест">
+</p>
+
 ```
 /plugin marketplace add lunasy26/forge
 /plugin install forge@forge-dev

@@ -1,0 +1,30 @@
+# GitHub Pages site: README.md becomes the home page, docs/ the reference.
+# Only the documentation is published; the plugin's code and prompts are excluded.
+title: forge
+description: Process discipline for Claude Code, enforced by hooks — not prompts. Git, secret and file guards, verification before a turn ends, model routing for subagents, plan → execute → review → finish.
+url: https://lunasy26.github.io
+baseurl: /forge
+lang: en
+theme: jekyll-theme-primer
+image: /docs/assets/social-preview.png
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-seo-tag
+  - jekyll-sitemap
+relative_links:
+  enabled: true
+  collections: false
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - agents/
+  - skills/
+  - hooks/
+  - lib/
+  - bin/
+  - config/
+  - test/
+  - package.json
+  - docs/assets/make-demo.mjs

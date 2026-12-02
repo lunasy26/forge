@@ -27,6 +27,10 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/demo-en.svg" width="900" alt="forge in Claude Code: a force push to main is denied, a commit with an AWS key asks for confirmation, an edit of .env is denied, and the turn cannot end while a test fails">
+</p>
+
 ```
 /plugin marketplace add lunasy26/forge
 /plugin install forge@forge-dev
