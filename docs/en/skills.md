@@ -84,7 +84,7 @@ Creates, migrates and splits [agent files](agent-docs.md#layout) by the "AGENTS.
 - **Invoked by:** the model or the user.
 - **Artifacts and state:** `.forge/work/<slug>/review.md` (without an active task — `.forge/work/review.md`); `stage: review`.
 
-The base is `git merge-base` with a protected branch; reviewer through `forge route` (a diff over ~800 lines — several in parallel, by area); re-checks blocker and major findings; shows findings by severity and asks what to fix. With a `release` section the reviewer also flags a user-visible change with no `[Unreleased]` entry. For tier 3 work or when the diff touches [`risky_paths`](profile.md#profile-fields), a second reviewer runs in parallel over the [security checklist](#forgesecurity), and its confirmed findings join `review.md`.
+The base is `git merge-base` with a protected branch; reviewer through `forge route` (a diff over ~800 lines — several in parallel, by area); re-checks blocker and major findings; shows findings by severity and asks what to fix — or, when the profile sets [`review.fix`](profile.md#profile-fields), fixes them without asking: all of them (`all`) or only blockers and majors (`blocking`). With a `release` section the reviewer also flags a user-visible change with no `[Unreleased]` entry. For tier 3 work or when the diff touches [`risky_paths`](profile.md#profile-fields), a second reviewer runs in parallel over the [security checklist](#forgesecurity), and its confirmed findings join `review.md`.
 
 ## `/forge:security`
 

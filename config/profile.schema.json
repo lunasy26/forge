@@ -126,6 +126,14 @@
         "plan": { "type": "string", "minLength": 1, "pattern": "^(?=.*\\{slug\\})[^\\s']+$", "description": "Шаблон пути к плану относительно корня проекта. {slug} обязателен (имя фичи), {date} — дата YYYY-MM-DD. Без пробелов и одинарных кавычек; путь без .. и не абсолютный, не совпадает с spec. По умолчанию .forge/work/{slug}/plan.md." }
       }
     },
+    "review": {
+      "type": "object",
+      "description": "Ревью локального изменения (/forge:review).",
+      "additionalProperties": false,
+      "properties": {
+        "fix": { "enum": ["ask", "all", "blocking"], "default": "ask", "description": "Какие подтверждённые замечания ревью исправлять. ask — показать их и спросить; all — исправить все, включая minor, без вопроса; blocking — исправить blocker и major без вопроса, minor только перечислить. По умолчанию ask." }
+      }
+    },
     "tdd": { "enum": ["off", "encouraged", "required"], "description": "Отношение к TDD. off — без ожиданий test-first; encouraged — forge:tdd и implementer пишут тест первым, где это практично; required — то же, и Stop один раз напоминает, если в окне правок менялся код, но не тест (см. test_paths). При required forge:plan ставит тестовые задачи перед реализацией, forge:execute передаёт значение ролям." },
     "test_paths": { "type": "array", "items": { "type": "string", "minLength": 1, "pattern": "\\S" }, "description": "Шаблоны путей, по которым forge отличает тестовые файлы (синтаксис как в .gitignore). Заменяют встроенные, а не дополняют их. По умолчанию: test/**, tests/**, **/__tests__/**, **/*.test.*, **/*.spec.*, **/*_test.*, **/test_*.*." },
     "mode": { "enum": ["eco", "normal", "max"], "description": "Режим по умолчанию; forge mode переопределяет его в состоянии." },

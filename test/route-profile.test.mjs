@@ -4,7 +4,7 @@ import { setLang } from '../lib/i18n.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkTable, compareStrength, effectiveTable, loadRouting, mergeTable, parseEntry, resolveRoute } from '../lib/route.mjs';
-import { GIT_FLOWS, DEFAULT_PROTECTED_FILES, DEFAULT_RELEASE_IGNORE, DEFAULT_TEST_PATHS, defaultProfile, loadProfile } from '../lib/profile.mjs';
+import { GIT_FLOWS, REVIEW_FIX, DEFAULT_PROTECTED_FILES, DEFAULT_RELEASE_IGNORE, DEFAULT_TEST_PATHS, defaultProfile, loadProfile } from '../lib/profile.mjs';
 import { matchList } from '../lib/glob.mjs';
 import { PLUGIN_ROOT, tempDir, write, writeProfile } from './helpers.mjs';
 
@@ -126,6 +126,41 @@ test('profile.git.flow: an unknown value is an error and falls back to null', ()
     assert.match(errors.join(), /git\.flow: одно из merge, pr/, String(flow));
     assert.equal(profile.git.flow, null);
     assert.deepEqual(profile.git.protected_branches, ['dev']);
+  }
+});
+
+test('profile.review.fix: default is ask, every allowed value loads', () => {
+  assert.deepEqual(REVIEW_FIX, ['ask', 'all', 'blocking']);
+  assert.deepEqual(defaultProfile().review, { fix: 'ask' });
+  assert.equal(loadProfile(tempDir()).profile.review.fix, 'ask');
+  const empty = tempDir();
+  writeProfile(empty, { review: {} });
+  assert.deepEqual(loadProfile(empty).errors, []);
+  assert.equal(loadProfile(empty).profile.review.fix, 'ask');
+  for (const fix of REVIEW_FIX) {
+    const dir = tempDir();
+    writeProfile(dir, { review: { fix } });
+    const { profile, errors } = loadProfile(dir);
+    assert.deepEqual(errors, []);
+    assert.equal(profile.review.fix, fix);
+  }
+});
+
+test('profile.review.fix: a bad value or shape is an error and falls back to ask', () => {
+  for (const review of [{ fix: 'nit' }, { fix: true }, { fix: null }]) {
+    const dir = tempDir();
+    writeProfile(dir, { review, mode: 'eco' });
+    const { profile, errors } = loadProfile(dir);
+    assert.match(errors.join(), /review\.fix: одно из ask, all, blocking/, JSON.stringify(review));
+    assert.equal(profile.review.fix, 'ask');
+    assert.equal(profile.mode, 'eco');
+  }
+  for (const review of ['all', ['all'], null]) {
+    const dir = tempDir();
+    writeProfile(dir, { review });
+    const { profile, errors } = loadProfile(dir);
+    assert.match(errors.join(), /review: ожидается объект/, JSON.stringify(review));
+    assert.equal(profile.review.fix, 'ask');
   }
 });
 
@@ -314,6 +349,13 @@ test('overrides that make researcher weaker than scout are rejected', () => {
 test('schema routingMode lists exactly the roles of routing.json', () => {
   const schema = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'config', 'profile.schema.json'), 'utf8'));
   assert.deepEqual(Object.keys(schema.$defs.routingMode.properties).sort(), Object.keys(routing.roles).sort());
+});
+
+test('schema review.fix lists exactly REVIEW_FIX, with ask as the default', () => {
+  const schema = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'config', 'profile.schema.json'), 'utf8'));
+  const fix = schema.properties.review.properties.fix;
+  assert.deepEqual(fix.enum, REVIEW_FIX);
+  assert.equal(fix.default, defaultProfile().review.fix);
 });
 
 test('overrides that break the senior ladder are rejected', () => {
