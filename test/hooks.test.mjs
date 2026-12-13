@@ -241,6 +241,13 @@ test('pre-bash: a push into another repository follows that repository\'s profil
   // an open session project does not open another repository
   assert.equal(run(`git -C ${c} push origin main`, open), 'deny');
   assert.equal(run('git push origin main', open), 'allow');
+  // a profile in a subdirectory of the same repository, or in a folder outside git, does not count
+  writeProfile(join(closed, 'sub'), { git: { protected_branches: [] } });
+  const loose = tempDir();
+  writeProfile(loose, { git: { protected_branches: [] } });
+  for (const [command, cwd] of [[`git -C ${c}/sub push origin main`, session], ['cd sub && git push origin main', closed], ['git -C sub push', closed], [`cd '${gitPath(loose)}' && git push origin main`, session]]) {
+    assert.equal(run(command, cwd), 'deny', command);
+  }
 });
 
 test('pre-edit: a file of another repository follows that repository\'s profile', () => {
@@ -257,6 +264,11 @@ test('pre-edit: a file of another repository follows that repository\'s profile'
   writeProfile(own, { protected_files: ['!.env'] });
   assert.equal(run(join(own, '.env'), own), 'allow');
   assert.equal(run(join(other, '.env'), own), 'deny');
+  // a profile in a subdirectory of the session's repository does not change its rules
+  const plain = gitRepo();
+  writeProfile(join(plain, 'sub'), { protected_files: ['!.env'] });
+  assert.equal(run(join(plain, 'sub', '.env'), plain), 'deny');
+  assert.equal(run(join(plain, 'sub', '.env')), 'deny', 'nor of another repository');
   // a file in no repository is matched against the session profile by its absolute path
   const loose = tempDir();
   writeProfile(own, { protected_files: ['**/loose.txt'] });

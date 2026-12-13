@@ -114,6 +114,10 @@ test('a push in another repository follows that repository\'s protected branches
     assert.equal(d(cmd), 'deny', cmd);
   }
   assert.equal(d('git push origin trunk'), 'allow', 'trunk is protected only in the other repository');
+  // --git-dir / --work-tree: git does not work on the repository of the directory
+  for (const cmd of [`git --git-dir=/work/project/.git -C ${other} push origin main`, `git -C ${other} --work-tree . push origin main`]) {
+    assert.equal(d(cmd), 'deny', cmd);
+  }
 });
 
 test('skipping git hooks is denied', () => {
