@@ -23,7 +23,7 @@ if (typeof command !== 'string' || !command.trim()) process.exit(0);
 let root = null;
 let verdict;
 try {
-  const [{ checkBash, checkPowerShell }, { loadProfile }, { projectRoot }, { initLang }] = await Promise.all([
+  const [{ checkBash, checkPowerShell }, { loadProfile, foreignProfile }, { projectRoot }, { initLang }] = await Promise.all([
     import('../lib/guards.mjs'),
     import('../lib/profile.mjs'),
     import('../lib/paths.mjs'),
@@ -34,7 +34,9 @@ try {
   const { profile } = loadProfile(root);
   const check = input.tool_name === 'PowerShell' ? checkPowerShell : checkBash;
   // secrets: git commit is scanned (short git calls); an exception from the scan ends in the catch below
-  verdict = check(command, { cwd: input.cwd || root, root, protectedBranches: profile.git.protected_branches, secrets: profile.secrets });
+  // a push that runs in another repository (cd <dir> && …, git -C <dir>) follows that repository's profile
+  const profileAt = (dir) => foreignProfile(dir, root)?.profile ?? null;
+  verdict = check(command, { cwd: input.cwd || root, root, protectedBranches: profile.git.protected_branches, profileAt, secrets: profile.secrets });
 } catch (err) {
   try {
     (await import('../lib/util.mjs')).logError(root, 'pre-bash', err);

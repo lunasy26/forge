@@ -102,6 +102,8 @@ On Windows paths are read as Windows paths, and the comparison ignores letter ca
 
 Without a profile: `main` and `master`. The profile field [`git.protected_branches`](profile.md#profile-fields) **replaces** this list; `[]` removes branch protection. Patterns are anchored at both ends of the name: `*` doesn't cross `/`, `**` does. `release/*` protects `release/1.2` but not `release/1.2/hotfix`.
 
+The list is the one of the repository the push runs in. When `cd <dir>`, `pushd <dir>` or `git -C <dir>` leads into another repository (a session started in one folder pushes from another: `cd ~/code/app && git push origin main`), its own profile applies: the nearest `.forge/profile.json` or `.git` above that directory, and in a linked worktree without a profile, the main checkout's. A repository without a profile gets the defaults, even when the session's project removed the protection. A directory known only at run time (`cd "$dir"`, `git -C "$dir"`) and a directory in no repository keep the session project's list.
+
 ### Secrets in a commit
 
 Before `git commit` the guard checks what the commit would take and asks for confirmation (`ask`, not `deny`: an example in documentation or a test key may be intentional) when it finds something. It looks for:
@@ -196,7 +198,7 @@ Known gaps of the PowerShell guard are in [Limitations](#limitations).
 
 ## File guard
 
-A call to `Edit`, `Write`, `MultiEdit` or `NotebookEdit` for a path from `protected_files` is rejected (`deny`) with a reason. The path is taken relative to the project root (on Windows `\` is read as `/`); a file outside the project is matched by its absolute path, so `**/id_ed25519` also catches `~/.ssh/id_ed25519`. Matching ignores letter case on every OS, because the Windows and default macOS file systems treat `.ENV` and `.env` as one file: `.ENV`, `KEY.PEM` and `Id_RSA` are protected too, and the negations (`!.env.example`) ignore case the same way.
+A call to `Edit`, `Write`, `MultiEdit` or `NotebookEdit` for a path from `protected_files` is rejected (`deny`) with a reason. The path is taken relative to the project root (on Windows `\` is read as `/`). A file of another repository (an absolute path under its `.forge/profile.json` or `.git`) is checked against that repository's profile, relative to its root; a file in no repository is matched against the session's list by its absolute path, so `**/id_ed25519` also catches `~/.ssh/id_ed25519`. Matching ignores letter case on every OS, because the Windows and default macOS file systems treat `.ENV` and `.env` as one file: `.ENV`, `KEY.PEM` and `Id_RSA` are protected too, and the negations (`!.env.example`) ignore case the same way.
 
 The built-in list always applies; [`protected_files`](profile.md#profile-fields) from the profile is appended after it:
 

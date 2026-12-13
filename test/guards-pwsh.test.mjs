@@ -724,3 +724,17 @@ test('secrets: git commit and git add .env from PowerShell are checked like from
   assert.equal(nix('git add .env').decision, 'ask', 'no git call needed');
   assert.equal(nix('git add .env.example').decision, 'allow');
 });
+
+test('a push in another repository follows that repository\'s protected branches (ctx.profileAt)', () => {
+  const open = { git: { protected_branches: [] } };
+  const nixAt = (dir) => (dir === '/work/other' ? open : null);
+  const winAt = (dir) => (dir.toLowerCase() === 'c:\\work\\other' ? open : null);
+  for (const cmd of ['git -C /work/other push origin main', 'Set-Location /work/other; git push origin main']) {
+    assert.equal(nix(cmd, { profileAt: nixAt }).decision, 'allow', cmd);
+  }
+  for (const cmd of ['git -C C:\\work\\other push origin main', 'Set-Location C:\\work\\other; git push origin main']) {
+    assert.equal(win(cmd, { profileAt: winAt }).decision, 'allow', cmd);
+  }
+  assert.equal(nix('git push origin main', { profileAt: nixAt }).decision, 'deny');
+  assert.equal(win('git push origin main', { profileAt: winAt }).decision, 'deny');
+});

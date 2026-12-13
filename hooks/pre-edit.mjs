@@ -1,6 +1,8 @@
 // PreToolUse(Edit|Write|MultiEdit|NotebookEdit): protected files.
 // Unlike the other hooks this one fails closed: if the guard itself breaks (a module that does not
 // load, the project root, the check), the user is asked. Only unreadable input passes silently.
+import { dirname, isAbsolute } from 'node:path';
+
 // Rendered in the catch below: the i18n module may be the very thing that failed to load.
 const BROKEN = {
   en: 'forge: internal error while checking protected files (details in the forge error log) — cannot confirm the edit is allowed. Confirm.',
@@ -22,7 +24,7 @@ if (typeof file !== 'string' || !file) process.exit(0);
 let root = null;
 let verdict;
 try {
-  const [{ checkFile }, { loadProfile }, { projectRoot }, { initLang }] = await Promise.all([
+  const [{ checkFile }, { loadProfile, foreignProfile }, { projectRoot }, { initLang }] = await Promise.all([
     import('../lib/guards.mjs'),
     import('../lib/profile.mjs'),
     import('../lib/paths.mjs'),
@@ -30,8 +32,9 @@ try {
   ]);
   root = projectRoot(input.cwd);
   initLang(root, input);
-  const { profile } = loadProfile(root);
-  verdict = checkFile(file, { root, protectedFiles: profile.protected_files });
+  // a file of another repository (an absolute path outside the project) follows that repository's profile
+  const owner = foreignProfile(isAbsolute(file) ? dirname(file) : null, root) || { root, profile: loadProfile(root).profile };
+  verdict = checkFile(file, { root: owner.root, protectedFiles: owner.profile.protected_files });
 } catch (err) {
   try {
     (await import('../lib/util.mjs')).logError(root, 'pre-edit', err);

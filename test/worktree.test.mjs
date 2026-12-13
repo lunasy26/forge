@@ -95,6 +95,14 @@ test('pre-bash in a worktree follows the main checkout profile', () => {
   assert.equal(allowed.stdout, '');
 });
 
+test('pre-bash: git -C into a worktree from another folder follows the main checkout profile', () => {
+  const session = tempDir();
+  const run = (wt) =>
+    runHookScript('pre-bash', { cwd: session, tool_name: 'Bash', tool_input: { command: `git -C '${wt.replace(/\\/g, '/')}' push origin main` } }, { projectDir: session });
+  assert.equal(run(repoWithWorktree().wt).json?.hookSpecificOutput?.permissionDecision, 'deny');
+  assert.equal(run(repoWithWorktree(UNPROTECTED).wt).stdout, '');
+});
+
 test('forge doctor in a worktree names the main checkout profile', () => {
   const { main, wt } = repoWithWorktree(UNPROTECTED);
   for (const env of [{}, { CLAUDE_PROJECT_DIR: wt }]) {

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { emptyConfigDir, git, gitRepo, OUTER_TMPDIR, PLUGIN_ROOT, runHookScript, tempDir, write, writeProfile } from './helpers.mjs';
+import { emptyConfigDir, git, gitPath, gitRepo, OUTER_TMPDIR, PLUGIN_ROOT, runHookScript, tempDir, write, writeProfile } from './helpers.mjs';
 import { edit, stop, state } from './hooks-helpers.mjs';
 
 /** A project whose "test" step passes or fails depending on the content of status.txt. */
@@ -221,6 +221,46 @@ test('pre-edit: protected file denied, profile can unprotect', () => {
   writeProfile(repo, { protected_files: ['!.env'] });
   const allowed = runHookScript('pre-edit', { cwd: repo, tool_name: 'Edit', tool_input: { file_path: join(repo, '.env') } }, { projectDir: repo });
   assert.equal(allowed.stdout, '');
+});
+
+test('pre-bash: a push into another repository follows that repository\'s profile', () => {
+  const session = tempDir(); // a session folder outside any repository: the default protection
+  const open = gitRepo('main');
+  writeProfile(open, { git: { protected_branches: [] } });
+  const closed = gitRepo('main');
+  const run = (command, cwd = session) =>
+    runHookScript('pre-bash', { cwd, tool_name: 'Bash', tool_input: { command } }, { projectDir: cwd }).json?.hookSpecificOutput.permissionDecision ?? 'allow';
+  const o = `'${gitPath(open)}'`;
+  const c = `'${gitPath(closed)}'`;
+  for (const command of [`cd ${o} && git push origin main`, `git -C ${o} push origin main`, `cd ${o} && git push`]) {
+    assert.equal(run(command), 'allow', command);
+  }
+  for (const command of [`cd ${c} && git push origin main`, `git -C ${c} push`, 'cd "$REPO" && git push origin main', 'git push origin main']) {
+    assert.equal(run(command), 'deny', command);
+  }
+  // an open session project does not open another repository
+  assert.equal(run(`git -C ${c} push origin main`, open), 'deny');
+  assert.equal(run('git push origin main', open), 'allow');
+});
+
+test('pre-edit: a file of another repository follows that repository\'s profile', () => {
+  const session = tempDir();
+  const other = gitRepo();
+  writeProfile(other, { protected_files: ['secret/**'] });
+  const run = (file, cwd = session) =>
+    runHookScript('pre-edit', { cwd, tool_name: 'Edit', tool_input: { file_path: file } }, { projectDir: cwd }).json?.hookSpecificOutput.permissionDecision ?? 'allow';
+  assert.equal(run(join(other, 'secret', 'a.txt')), 'deny');
+  assert.equal(run(join(other, 'secret', 'new', 'b.txt')), 'deny', 'a directory that does not exist yet');
+  assert.equal(run(join(other, 'a.txt')), 'allow');
+  // the session project's own rules do not reach the other repository
+  const own = gitRepo();
+  writeProfile(own, { protected_files: ['!.env'] });
+  assert.equal(run(join(own, '.env'), own), 'allow');
+  assert.equal(run(join(other, '.env'), own), 'deny');
+  // a file in no repository is matched against the session profile by its absolute path
+  const loose = tempDir();
+  writeProfile(own, { protected_files: ['**/loose.txt'] });
+  assert.equal(run(join(loose, 'loose.txt'), own), 'deny');
 });
 
 test('guard hooks fail closed: an error inside the guard asks instead of allowing', () => {

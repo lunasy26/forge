@@ -97,6 +97,25 @@ test('force push: --force or +refspec overrides the lease, so it is denied even 
   assert.equal(decide('git push --force-with-lease origin feature'), 'allow');
 });
 
+test('a push in another repository follows that repository\'s protected branches (ctx.profileAt)', () => {
+  const other = '/work/other';
+  // the other repository protects only trunk; the session's project and unknown places give null
+  const profileAt = (dir) => (dir === other ? { git: { protected_branches: ['trunk'] } } : null);
+  const c = { ...ctx('main'), platform: 'linux', profileAt };
+  const d = (cmd) => checkBash(cmd, c).decision;
+  for (const cmd of [`cd ${other} && git push origin main`, `git -C ${other} push origin main`, `cd ${other} && git push`, `cd /work && git -C other push origin main`]) {
+    assert.equal(d(cmd), 'allow', cmd);
+  }
+  for (const cmd of [`cd ${other} && git push origin trunk`, `git -C ${other} push origin HEAD:trunk`, `git -C ${other} push --force origin feature/x`]) {
+    assert.equal(d(cmd), 'deny', cmd);
+  }
+  // the session's project and a directory known only at run time keep ctx.protectedBranches
+  for (const cmd of ['git push origin main', 'git -C sub push origin main', 'cd "$X" && git push origin main', 'git -C "$repo" push origin main', 'cd $x; cd /work/other; cd $y && git push origin main']) {
+    assert.equal(d(cmd), 'deny', cmd);
+  }
+  assert.equal(d('git push origin trunk'), 'allow', 'trunk is protected only in the other repository');
+});
+
 test('skipping git hooks is denied', () => {
   assert.equal(decide('git commit -m "msg" --no-verify'), 'deny');
   assert.equal(decide('git commit -nm "msg"'), 'deny');
