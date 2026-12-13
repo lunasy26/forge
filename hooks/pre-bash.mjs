@@ -34,9 +34,9 @@ try {
   const { profile } = loadProfile(root);
   const check = input.tool_name === 'PowerShell' ? checkPowerShell : checkBash;
   // secrets: git commit is scanned (short git calls); an exception from the scan ends in the catch below
-  // a push that runs in another repository (cd <dir> && …, git -C <dir>) follows that repository's profile
-  const profileAt = (dir) => foreignProfile(dir, root)?.profile ?? null;
-  verdict = check(command, { cwd: input.cwd || root, root, protectedBranches: profile.git.protected_branches, profileAt, secrets: profile.secrets });
+  // git running in another repository (cd <dir> && …, git -C <dir>) follows that repository's profile
+  const repoAt = (dir) => foreignProfile(dir, root);
+  verdict = check(command, { cwd: input.cwd || root, root, protectedBranches: profile.git.protected_branches, repoAt, secrets: profile.secrets });
 } catch (err) {
   try {
     (await import('../lib/util.mjs')).logError(root, 'pre-bash', err);

@@ -214,6 +214,23 @@ test('pre-bash: a staged secret asks before git commit, secrets.check: false tur
   assert.equal(run('git add .env').stdout, '');
 });
 
+test('pre-bash: the secrets check of a commit in another repository follows that repository\'s profile', () => {
+  const token = 'gh' + 'p_' + 'A1b2'.repeat(9); // built at run time: no token literal in a source file
+  const other = gitRepo('feature/x');
+  write(other, 'src/config.js', `export const token = '${token}';\n`);
+  git(other, 'add', 'src/config.js');
+  const session = gitRepo('feature/y');
+  const run = (command) =>
+    runHookScript('pre-bash', { cwd: session, tool_name: 'Bash', tool_input: { command } }, { projectDir: session }).json?.hookSpecificOutput.permissionDecision ?? 'allow';
+  const commit = `git -C '${gitPath(other)}' commit -m x`;
+  assert.equal(run(commit), 'ask', 'defaults in both');
+  writeProfile(session, { secrets: { check: false } });
+  assert.equal(run(commit), 'ask', 'the session turned its own check off, not the other repository\'s');
+  writeProfile(other, { secrets: { ignore: ['src/**'] } });
+  assert.equal(run(commit), 'allow', 'the other repository ignores src/');
+  assert.equal(run(`cd '${gitPath(other)}' && git add .env`), 'ask');
+});
+
 test('pre-edit: protected file denied, profile can unprotect', () => {
   const repo = gitRepo();
   const env = runHookScript('pre-edit', { cwd: repo, tool_name: 'Edit', tool_input: { file_path: join(repo, '.env') } }, { projectDir: repo });

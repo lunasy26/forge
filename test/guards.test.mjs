@@ -97,11 +97,11 @@ test('force push: --force or +refspec overrides the lease, so it is denied even 
   assert.equal(decide('git push --force-with-lease origin feature'), 'allow');
 });
 
-test('a push in another repository follows that repository\'s protected branches (ctx.profileAt)', () => {
+test('git in another repository follows that repository\'s protected branches (ctx.repoAt)', () => {
   const other = '/work/other';
   // the other repository protects only trunk; the session's project and unknown places give null
-  const profileAt = (dir) => (dir === other ? { git: { protected_branches: ['trunk'] } } : null);
-  const c = { ...ctx('main'), platform: 'linux', profileAt };
+  const repoAt = (dir) => (dir === other ? { root: other, profile: { git: { protected_branches: ['trunk'] } } } : null);
+  const c = { ...ctx('main'), platform: 'linux', repoAt };
   const d = (cmd) => checkBash(cmd, c).decision;
   for (const cmd of [`cd ${other} && git push origin main`, `git -C ${other} push origin main`, `cd ${other} && git push`, `cd /work && git -C other push origin main`]) {
     assert.equal(d(cmd), 'allow', cmd);
@@ -1125,6 +1125,35 @@ test('secrets: a scanner that cannot answer asks with its own reason', () => {
     [dir, { worktree: true, untracked: false, forced: [], forcedAll: false, ignore: [], base: dir }],
     [dir, { worktree: true, untracked: true, forced: [], forcedAll: false, ignore: [], base: dir }],
   ]);
+});
+
+test('secrets: git in another repository follows that repository\'s secrets settings (ctx.repoAt)', () => {
+  const session = tempDir();
+  const other = tempDir();
+  const calls = [];
+  const spy = (cwd, { deadlineMs, ...opts }) => (calls.push([cwd, opts.ignore, opts.base]), { findings: [] });
+  const repoAt = (secrets) => (dir) => (dir === other ? { root: other, profile: { git: { protected_branches: [] }, secrets } } : null);
+  const run = (cmd, secrets, own = { check: true, ignore: ['session/**'] }) =>
+    checkBash(cmd, sctx(session, { scanSecrets: spy, repoAt: repoAt(secrets), secrets: own })).decision;
+  const theirs = { check: true, ignore: ['fixtures/**'] };
+  run(`git -C '${other}' commit -m x`, theirs);
+  run(`cd '${other}' && git commit -m x`, theirs);
+  run('git commit -m x', theirs);
+  assert.deepEqual(calls, [
+    [other, ['fixtures/**'], other],
+    [other, ['fixtures/**'], other],
+    [session, ['session/**'], session],
+  ]);
+  // check: false turns the checks off only in its own repository
+  calls.length = 0;
+  const off = { check: false, ignore: [] };
+  const on = { check: true, ignore: [] };
+  assert.equal(run(`git -C '${other}' add .env`, off), 'allow');
+  assert.equal(run(`git -C '${other}' commit -m x`, off), 'allow');
+  assert.deepEqual(calls, [], 'no scan where the repository turned it off');
+  assert.equal(run('git add .env', off), 'ask');
+  assert.equal(run(`git -C '${other}' add .env`, on, off), 'ask');
+  assert.equal(run('git add .env', on, off), 'allow');
 });
 
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
