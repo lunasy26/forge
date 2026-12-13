@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-13
+
 ### Added
 - Поле профиля `review.fix` — какие подтверждённые замечания исправляет `/forge:review`: `ask` (по умолчанию, как раньше — показать и спросить), `all` (исправить все, включая minor, без вопроса), `blocking` (исправить blocker и major без вопроса, minor только перечислить). Замечание, исправление которого требует решения пользователя, обсуждается при любом значении. При `ask` скилл предлагает записать в профиль ответ, похожий на постоянное правило. См. [«Профиль»](docs/ru/profile.md#поля-профиля).
 
@@ -371,7 +373,8 @@
 - Скиллы `/forge:init`, `/forge:mode`, `/forge:plan`, `/forge:execute`, `/forge:review`; CLI `forge` с командами
   `init`, `state`, `mode`, `route`, `verify`, `doctor`.
 
-[Unreleased]: https://github.com/lunasy26/forge/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/lunasy26/forge/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/lunasy26/forge/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/lunasy26/forge/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/lunasy26/forge/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/lunasy26/forge/compare/v0.9.0...v0.10.0
