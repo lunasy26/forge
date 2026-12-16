@@ -103,7 +103,7 @@ test('stop tdd: a failing check wins; the reminder comes after a pass', () => {
 });
 
 test('stop tdd: counts as an active reminder for the window cursor', () => {
-  // docs off, no release section, tdd required: the cursor exists and the window works
+  // docs off, no release section, tdd required: the cursor exists and the window works (review is on by default)
   const dir = tddProject({ docs: { remind: false } });
   assert.equal(state(dir).docs.offset, logSize(dir), 'tdd required: the cursor is kept');
   edit(dir, 'lib/a.mjs', 'export const a = 1;\n');
@@ -111,13 +111,13 @@ test('stop tdd: counts as an active reminder for the window cursor', () => {
   assert.equal(state(dir).docs.offset, logSize(dir));
 
   // the same with tdd encouraged: every reminder is off → the cursor is dropped as before
-  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, tdd: 'encouraged' });
+  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, review: { remind: false }, tdd: 'encouraged' });
   edit(dir, 'lib/a.mjs', 'export const a = 2;\n');
   assert.equal(stop(dir).stdout, '');
   assert.equal(state(dir).docs, undefined, 'all reminders off: the cursor is dropped');
 
   // back to required: the first stop only sets the cursor again, then it reminds
-  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, tdd: 'required' });
+  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, review: { remind: false }, tdd: 'required' });
   edit(dir, 'lib/a.mjs', 'export const a = 3;\n');
   assert.equal(stop(dir).stdout, '', 'no cursor yet → only set it');
   assert.equal(state(dir).docs.offset, logSize(dir));

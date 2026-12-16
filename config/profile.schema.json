@@ -131,7 +131,8 @@
       "description": "Ревью локального изменения (/forge:review).",
       "additionalProperties": false,
       "properties": {
-        "fix": { "enum": ["ask", "all", "blocking"], "default": "ask", "description": "Какие подтверждённые замечания ревью исправлять. ask — показать их и спросить; all — исправить все, включая minor, без вопроса; blocking — исправить blocker и major без вопроса, minor только перечислить. По умолчанию ask." }
+        "fix": { "enum": ["ask", "all", "blocking"], "default": "ask", "description": "Какие подтверждённые замечания ревью исправлять. ask — показать их и спросить; all — исправить все, включая minor, без вопроса; blocking — исправить blocker и major без вопроса, minor только перечислить. По умолчанию ask." },
+        "remind": { "type": "boolean", "default": true, "description": "Напоминание в Stop: если в окне правок менялись файлы под risky_paths или код при уровне T3, а ревью по этой работе не записано, — не даёт закончить ход, пока не запущен /forge:review или пользователю не объяснено, почему ревью не нужно. Один раз на работу (ветка и задача). false — выключить." }
       }
     },
     "tdd": { "enum": ["off", "encouraged", "required"], "description": "Отношение к TDD. off — без ожиданий test-first; encouraged — forge:tdd и implementer пишут тест первым, где это практично; required — то же, и Stop один раз напоминает, если в окне правок менялся код, но не тест (см. test_paths). При required forge:plan ставит тестовые задачи перед реализацией, forge:execute передаёт значение ролям." },

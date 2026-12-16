@@ -1,7 +1,8 @@
 // Stop: if code changed since the last verification, verify before letting the turn end;
 // then, once per window of edits, remind to re-check the agent files if commands or structure changed,
-// to fill [Unreleased] of the changelog if code changed while it is empty, and (tdd: required) to add a test
-// if code changed while no test did — one block for all of them.
+// to fill [Unreleased] of the changelog if code changed while it is empty, (tdd: required) to add a test
+// if code changed while no test did, and to run forge:review when risky paths (or code at tier 3) changed
+// without a recorded review — one block for all of them.
 import { verifyAndRecord } from '../lib/cli.mjs';
 import { docsReminder } from '../lib/docs.mjs';
 import { editsSize, filesSince, maybeRotate } from '../lib/edits.mjs';
@@ -10,6 +11,7 @@ import { t, transcriptLang } from '../lib/i18n.mjs';
 import { initLang } from '../lib/lang.mjs';
 import { loadProfile } from '../lib/profile.mjs';
 import { releaseMemory, releaseReminder, rememberRelease } from '../lib/release.mjs';
+import { bindReview, rememberReview, reviewMemory, reviewReminder } from '../lib/review.mjs';
 import { loadState, updateState } from '../lib/state.mjs';
 import { tddReminder } from '../lib/tdd.mjs';
 import { logError, runHook } from '../lib/util.mjs';
@@ -94,14 +96,36 @@ function releasePart(root, profile, files, state) {
 }
 
 /**
+ * The review part over the shared window: the reason or null. A review recorded since the last stop
+ * (state.review.done) is bound to the current work first, even when the window is empty; the fired key goes
+ * to state.review.reminded.
+ */
+function reviewPart(root, profile, files) {
+  let state = loadState(root);
+  const bound = bindReview(root, state);
+  if (bound) {
+    state = updateState(root, (s) => {
+      const { done, ...rest } = isObject(s.review) ? s.review : {};
+      s.review = { ...rest, reminded: bound };
+    });
+  }
+  const hit = reviewReminder(root, profile, files, state);
+  if (!hit) return null;
+  updateState(root, (s) => {
+    s.review = { ...(isObject(s.review) ? s.review : {}), reminded: rememberReview(reviewMemory(s), hit.remember) };
+  });
+  return hit.reason;
+}
+
+/**
  * Reminders over one shared window of edits: the edits since state.docs.offset (the one window cursor, kept
  * under its historical key so verifyAndRecord rotates it too). The cursor always moves to the end of the log.
  * No cursor yet (first stop after an update) → only set it. A cursor past the end (log truncated) or negative
- * → read from 0. The agent-docs, release and tdd reminders read the same files; each one's error is logged and
- * does not cost the others. The tdd reminder keeps no memory: the cursor has already moved past these files,
- * so it fires at most once per window. Returns the joined reason or null.
+ * → read from 0. The agent-docs, release, tdd and review reminders read the same files; each one's error is
+ * logged and does not cost the others. The tdd reminder keeps no memory: the cursor has already moved past
+ * these files, so it fires at most once per window. Returns the joined reason or null.
  */
-function remindersOnStop(root, profile, { docs, release, tdd }) {
+function remindersOnStop(root, profile, { docs, release, tdd, review }) {
   const state = loadState(root);
   const size = editsSize(root);
   const prev = isObject(state.docs) ? state.docs : {};
@@ -116,6 +140,14 @@ function remindersOnStop(root, profile, { docs, release, tdd }) {
       s.lint_offset = 0;
       s.docs.offset = 0;
     });
+  }
+  let reviewReason = null;
+  if (review) {
+    try {
+      reviewReason = reviewPart(root, profile, files);
+    } catch (err) {
+      logError(root, 'stop:review', err);
+    }
   }
   if (!files.length) return null;
   const reasons = [];
@@ -140,6 +172,7 @@ function remindersOnStop(root, profile, { docs, release, tdd }) {
       logError(root, 'stop:tdd', err);
     }
   }
+  reasons.push(reviewReason);
   return reasons.filter(Boolean).join('\n\n') || null;
 }
 
@@ -196,10 +229,11 @@ runHook('stop', async (input, root) => {
     docs: profile.docs.remind !== false,
     release: Boolean(profile.release) && profile.release.remind !== false,
     tdd: profile.tdd === 'required',
+    review: profile.review.remind !== false,
   };
   let reason = null;
   try {
-    if (on.docs || on.release || on.tdd) reason = remindersOnStop(root, profile, on);
+    if (on.docs || on.release || on.tdd || on.review) reason = remindersOnStop(root, profile, on);
     else dropWindowCursor(root);
   } catch (err) {
     logError(root, 'stop:reminders', err);

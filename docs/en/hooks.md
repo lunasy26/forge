@@ -29,7 +29,7 @@ Each hook is `node hooks/<name>.mjs`: it reads the event JSON on stdin and write
 | `PostToolUse` | `Agent\|Task` | `post-agent.mjs` | [Subagent metrics](#subagent-metrics): a `dispatch` line — the agent, the requested `model` and `effort`, the mode; does nothing without a profile | 10 |
 | `SubagentStop` | — | `subagent-stop.mjs` | [Subagent metrics](#subagent-metrics): a `stop` line — time, tokens and tool calls from the subagent's transcript; does nothing without a profile | 10 |
 | `PostToolBatch` | — | `post-batch.mjs` | [`format` and `lint`](#format-and-lint) on the files changed since the last run | 180 |
-| `Stop` | — | `stop.mjs` | [`verify.steps`](#verification-on-stop) if there were edits since the last check; then, over one window of edits, the [reminder about agent files](agent-docs.md#agent-docs-reminder) (commands or structure changed), the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) (only with a `release` section) and the [reminder to add a test](#tdd-reminder) (only with `tdd: required`); the reasons go into one block | 600 |
+| `Stop` | — | `stop.mjs` | [`verify.steps`](#verification-on-stop) if there were edits since the last check; then, over one window of edits, the [reminder about agent files](agent-docs.md#agent-docs-reminder) (commands or structure changed), the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) (only with a `release` section) the [reminder to add a test](#tdd-reminder) (only with `tdd: required`) and the [review reminder](#review-reminder) (`risky_paths` or tier 3 with no recorded review); the reasons go into one block | 600 |
 
 What the guard hooks answer (silence, `deny` or `ask`) is described on the [Guards](guards.md) page.
 
@@ -110,13 +110,14 @@ If there are no new edits, but the last check failed and the user hasn't been to
 
 ## Reminders at the end of a turn
 
-After verification, `Stop` runs three one-shot reminders over one shared window of edits (the journal after the `docs.offset` cursor):
+After verification, `Stop` runs four one-shot reminders over one shared window of edits (the journal after the `docs.offset` cursor):
 
 - the [agent docs reminder](agent-docs.md#agent-docs-reminder) — when the turn changed commands or project structure;
 - the [reminder about an empty `[Unreleased]`](releases.md#reminder-about-an-empty-unreleased) — only with a `release` section in the profile, when code changed and `[Unreleased]` has no entries;
-- the [TDD reminder](#tdd-reminder) — only with `tdd: required`, when code changed and no test did.
+- the [TDD reminder](#tdd-reminder) — only with `tdd: required`, when code changed and no test did;
+- the [review reminder](#review-reminder) — when files under `risky_paths`, or code at tier 3, changed and no review is recorded for this work.
 
-If several fire, Claude gets one `block` with all the reasons, separated by a blank line. Verification comes first: after a failed check there is no reminder. The details — what counts as a change, what clears a reminder, when they stay quiet — are on the pages of the first two reminders; the third is below.
+If several fire, Claude gets one `block` with all the reasons, separated by a blank line. Verification comes first: after a failed check there is no reminder. The details — what counts as a change, what clears a reminder, when they stay quiet — are on the pages of the first two reminders; the third and the fourth are below.
 
 ### TDD reminder
 
@@ -133,6 +134,25 @@ forge: code changed in this task (lib/a.mjs, lib/b.mjs), but no test did, and th
 ```
 
 Claude answers with a test, or tells you honestly why this change needs none (documentation, configuration, a refactor that existing tests already cover). The reminder keeps no memory of its own: the window cursor moves to the end of the journal on every stop, so the same edits are never seen twice, and the next edits open a new window. After a failed check the cursor stays put, so the reminder comes with the next passing one (or at once when the check is off or skipped). Like the other reminders, it doesn't see changes made only through Bash.
+
+### Review reminder
+
+The task tier and [`risky_paths`](profile.md#profile-fields) are read by the `forge:plan` and `forge:review` skills; if the model forgets the skill, risky work would end without a review. The reminder fires when the window:
+
+- changed a file under `risky_paths` — patterns match regardless of letter case, like [`protected_files`](guards.md#file-guard);
+- or the task is tier 3 (`forge state get tier`) and changed code: a file outside `docs/**`, `*.md`, `**/*.md`, so the spec and plan of `/forge:plan` don't wake it.
+
+Files in `.forge/` never count. The turn ends with a `block`; the reason names the files (the risky ones first), then `and N more`:
+
+```text
+forge: this work changed risky paths (db/migrations/001.sql — risky_paths in the profile), and no review is recorded for it. Run /forge:review: for risky paths it adds the security pass. Or tell the user why this change needs no review.
+```
+
+**A recorded review.** At its record step [`/forge:review`](skills.md#forgereview) runs `forge state set stage review review.done true`. At the next stop the hook moves the `review.done` flag into its memory under the current work's key, and the reminder doesn't fire for this work again — fixes after the review included. The `review` stage can't serve for this: `forge:execute` sets it before the review.
+
+**Once per piece of work.** The work key is the branch name, plus the slug of an active task (`feature/x#auth`); on the default branch (`origin/HEAD`, otherwise `main`/`master`), on a detached `HEAD` and outside git it is `<branch|HEAD>@<commit>`, so once per commit there. The key goes into the `review.reminded` memory (the last 20) both when the reminder fires and when a review is recorded: once Claude has explained why no review is needed, later edits of the same work don't repeat it. A new branch, a new task from `/forge:plan` or a new commit on the default branch is new work.
+
+**While a plan is being executed** — stage `execute` with unchecked tasks in the `artifacts.plan` plan — the reminder stays quiet and remembers nothing: the review comes at the end, and [`/forge:execute`](skills.md#forgeexecute) calls it itself at tier 3. `review.remind: false` turns it off ([profile](profile.md#profile-fields)). Verification comes first, as for the other reminders. git (up to three short calls) runs only when the reminder is about to fire or a recorded review needs binding.
 
 ## Subagent metrics
 

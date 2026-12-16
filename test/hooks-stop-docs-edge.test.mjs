@@ -123,7 +123,7 @@ test('stop docs: remind false drops the docs cursor so it no longer holds rotati
   s.lint_offset = size;
   s.docs.offset = 10;
   writeFileSync(join(dir, '.forge', 'state.json'), JSON.stringify(s));
-  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false } });
+  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, review: { remind: false } });
   assert.equal(stop(dir).stdout, '');
   assert.equal(state(dir).docs, undefined, 'stale cursor dropped');
   assert.equal(readFileSync(log).length, 0, 'log rotated');

@@ -214,11 +214,11 @@ test('stop release: one window cursor survives "docs off, release on" and "relea
   assert.match(d.json.reason, /package\.json \(scripts\)/);
   assert.doesNotMatch(d.json.reason, /Unreleased/);
 
-  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, release: { remind: false } });
+  writeProfile(dir, { verify: { on_stop: 'off' }, docs: { remind: false }, release: { remind: false }, review: { remind: false } });
   assert.equal(stop(dir).stdout, '');
-  assert.equal(state(dir).docs, undefined, 'both off: the cursor is dropped');
+  assert.equal(state(dir).docs, undefined, 'all off: the cursor is dropped');
 
-  // a stale cursor with only the release reminder on still lets a caught-up log rotate
+  // a stale cursor with the docs reminder off still lets a caught-up log rotate
   const rot = releaseProject({ docs: { remind: false } });
   const log = join(rot, '.forge', 'edits.jsonl');
   writeFileSync(log, `${JSON.stringify({ t: 0, f: 'gone.txt' })}\n`.repeat(12000));

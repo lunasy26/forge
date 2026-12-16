@@ -285,7 +285,7 @@ flowchart TD
 **Документы проекта**
 
 - [CHANGELOG.md](CHANGELOG.md) — история изменений.
-- [docs/spec.md](docs/spec.md) — спецификация и обоснование решений. Начиналась как черновик v0.1; раздел об этапах перечисляет и то, что ещё не сделано: уровни задач и `risky_paths` в хуках, `SubagentStart`, агенты `mechanic` и `architect`.
+- [docs/spec.md](docs/spec.md) — спецификация и обоснование решений. Начиналась как черновик v0.1; раздел об этапах перечисляет и то, что ещё не сделано: уровень T2 и блокировка правок по `risky_paths` в хуках, `SubagentStart`, агенты `mechanic` и `architect`.
 - [AGENTS.md](AGENTS.md) — правила разработки forge для людей и агентов.
 
 <details>

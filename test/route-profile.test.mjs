@@ -131,7 +131,7 @@ test('profile.git.flow: an unknown value is an error and falls back to null', ()
 
 test('profile.review.fix: default is ask, every allowed value loads', () => {
   assert.deepEqual(REVIEW_FIX, ['ask', 'all', 'blocking']);
-  assert.deepEqual(defaultProfile().review, { fix: 'ask' });
+  assert.deepEqual(defaultProfile().review, { fix: 'ask', remind: true });
   assert.equal(loadProfile(tempDir()).profile.review.fix, 'ask');
   const empty = tempDir();
   writeProfile(empty, { review: {} });
@@ -161,6 +161,24 @@ test('profile.review.fix: a bad value or shape is an error and falls back to ask
     const { profile, errors } = loadProfile(dir);
     assert.match(errors.join(), /review: ожидается объект/, JSON.stringify(review));
     assert.equal(profile.review.fix, 'ask');
+  }
+});
+
+test('profile.review.remind: true by default, false loads, a non-boolean is an error and falls back to true', () => {
+  assert.equal(loadProfile(tempDir()).profile.review.remind, true);
+  const off = tempDir();
+  writeProfile(off, { review: { remind: false } });
+  assert.deepEqual(loadProfile(off).errors, []);
+  assert.deepEqual(loadProfile(off).profile.review, { fix: 'ask', remind: false });
+  const both = tempDir();
+  writeProfile(both, { review: { fix: 'all', remind: false } });
+  assert.deepEqual(loadProfile(both).profile.review, { fix: 'all', remind: false });
+  for (const remind of ['no', 0, null]) {
+    const dir = tempDir();
+    writeProfile(dir, { review: { fix: 'blocking', remind } });
+    const { profile, errors } = loadProfile(dir);
+    assert.match(errors.join(), /review\.remind: true или false/, JSON.stringify(remind));
+    assert.deepEqual(profile.review, { fix: 'blocking', remind: true });
   }
 });
 

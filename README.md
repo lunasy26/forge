@@ -285,7 +285,7 @@ flowchart TD
 **Project documents**
 
 - [CHANGELOG.md](CHANGELOG.md) — release history.
-- [docs/spec.md](docs/spec.md) — specification and design decisions. It started as the v0.1 draft; its versions section also lists what's next and not yet built: task tiers and `risky_paths` in hooks, `SubagentStart`, the `mechanic` and `architect` agents.
+- [docs/spec.md](docs/spec.md) — specification and design decisions. It started as the v0.1 draft; its versions section also lists what's next and not yet built: tier 2 and blocking edits on `risky_paths` in hooks, `SubagentStart`, the `mechanic` and `architect` agents.
 - [AGENTS.md](AGENTS.md) — rules for developing forge, for people and agents.
 
 <details>
