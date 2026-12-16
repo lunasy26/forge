@@ -97,17 +97,76 @@ test('stop review: tier 3 asks for a review on code, not on the spec and plan', 
   assert.match(stop(dir).json.reason, TIER);
 });
 
-test('stop review: waits while a plan is being executed, then reminds', () => {
+test('stop review: waits while a plan is being executed, then reminds about what it saw on the way', () => {
+  const dir = reviewProject();
+  write(dir, '.forge/work/x/plan.md', '- [x] T1 First\n- [ ] T2 Second\n- [ ] T3 Third\n');
+  forge(dir, 'state', 'set', 'stage', 'execute', 'artifacts.plan', '.forge/work/x/plan.md');
+  edit(dir, 'db/migrations/001.sql', 'x\n');
+  assert.equal(stop(dir).stdout, '', 'T2 is still open');
+  assert.deepEqual(state(dir).review, { pending: { files: ['db/migrations/001.sql'], done: 1, key: 'feature/x' } }, 'the finding waits, nothing remembered');
+
+  write(dir, '.forge/work/x/plan.md', '- [x] T1 First\n- [x] T2 Second\n- [ ] T3 Third\n');
+  edit(dir, 'lib/a.mjs', 'export const a = 1;\n');
+  assert.equal(stop(dir).stdout, '', 'progress: still waiting');
+
+  write(dir, '.forge/work/x/plan.md', '- [x] T1 First\n- [x] T2 Second\n- [x] T3 Third\n');
+  edit(dir, 'lib/a.mjs', 'export const a = 2;\n');
+  const r = stop(dir);
+  assert.match(r.json.reason, /рискованные пути \(db\/migrations\/001\.sql — risky_paths/, 'the migration from the first turn is not lost');
+  assert.deepEqual(state(dir).review, { reminded: ['feature/x'] });
+});
+
+test('stop review: a stage left over from an abandoned plan holds the reminder back for one stop only', () => {
   const dir = reviewProject();
   write(dir, '.forge/work/x/plan.md', '- [x] T1 First\n- [ ] T2 Second\n');
   forge(dir, 'state', 'set', 'stage', 'execute', 'artifacts.plan', '.forge/work/x/plan.md');
   edit(dir, 'db/migrations/001.sql', 'x\n');
-  assert.equal(stop(dir).stdout, '', 'T2 is still open');
-  assert.equal(state(dir).review, undefined, 'and nothing is remembered');
+  assert.equal(stop(dir).stdout, '');
+  assert.match(stop(dir).json.reason, /рискованные пути \(db\/migrations\/001\.sql/, 'no progress, empty window: it reminds');
+});
 
-  write(dir, '.forge/work/x/plan.md', '- [x] T1 First\n- [x] T2 Second\n');
-  edit(dir, 'db/migrations/002.sql', 'x\n');
-  assert.match(stop(dir).json.reason, /рискованные пути \(db\/migrations\/002\.sql/);
+test('stop review: a recorded review covers what waited; the reminder off drops it; another branch drops it too', () => {
+  const plan = '- [x] T1 First\n- [ ] T2 Second\n';
+  const waiting = (dir) => {
+    write(dir, '.forge/work/x/plan.md', plan);
+    forge(dir, 'state', 'set', 'stage', 'execute', 'artifacts.plan', '.forge/work/x/plan.md');
+    edit(dir, 'db/migrations/001.sql', 'x\n');
+    assert.equal(stop(dir).stdout, '');
+    assert.ok(state(dir).review.pending, 'waiting');
+  };
+
+  const reviewed = reviewProject();
+  waiting(reviewed);
+  forge(reviewed, 'state', 'set', 'stage', 'review', 'review.done', 'true');
+  assert.equal(stop(reviewed).stdout, '');
+  assert.deepEqual(state(reviewed).review, { reminded: ['feature/x'] });
+
+  const off = reviewProject();
+  waiting(off);
+  writeProfile(off, { verify: { on_stop: 'off' }, risky_paths: ['**/migrations/**'], review: { remind: false } });
+  assert.equal(stop(off).stdout, '');
+  assert.deepEqual(state(off).review, {}, 'off: nothing waits');
+
+  const moved = reviewProject();
+  waiting(moved);
+  forge(moved, 'state', 'reset');
+  git(moved, 'switch', '-q', '-c', 'feature/y');
+  edit(moved, 'lib/a.mjs', 'export const a = 1;\n');
+  assert.equal(stop(moved).stdout, '', 'feature/x files are not reminded on feature/y');
+  edit(moved, 'db/migrations/009.sql', 'x\n');
+  assert.match(stop(moved).json.reason, /рискованные пути \(db\/migrations\/009\.sql — risky_paths/, 'feature/y keeps its own reminder');
+});
+
+test('stop review: a review recorded while the reminder is off is still bound to its own work', () => {
+  const dir = reviewProject({ review: { remind: false } });
+  forge(dir, 'state', 'set', 'stage', 'review', 'review.done', 'true');
+  assert.equal(stop(dir).stdout, '');
+  assert.deepEqual(state(dir).review, { reminded: ['feature/x'] }, 'the flag does not linger');
+
+  writeProfile(dir, { verify: { on_stop: 'off' }, risky_paths: ['**/migrations/**'] });
+  git(dir, 'switch', '-q', '-c', 'feature/y');
+  edit(dir, 'db/migrations/001.sql', 'x\n');
+  assert.match(stop(dir).json.reason, /рискованные пути/, 'the old review does not cover feature/y');
 });
 
 test('stop review: with the tdd reminder — one block with both reasons', () => {

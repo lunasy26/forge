@@ -96,25 +96,35 @@ function releasePart(root, profile, files, state) {
 }
 
 /**
- * The review part over the shared window: the reason or null. A review recorded since the last stop
- * (state.review.done) is bound to the current work first, even when the window is empty; the fired key goes
- * to state.review.reminded.
+ * The review part over the shared window: the reason or null. Runs even when the window is empty, since files
+ * that waited for a plan (state.review.pending) may be due; the fired key goes to state.review.reminded.
  */
 function reviewPart(root, profile, files) {
-  let state = loadState(root);
-  const bound = bindReview(root, state);
-  if (bound) {
-    state = updateState(root, (s) => {
-      const { done, ...rest } = isObject(s.review) ? s.review : {};
-      s.review = { ...rest, reminded: bound };
-    });
-  }
-  const hit = reviewReminder(root, profile, files, state);
-  if (!hit) return null;
+  const res = reviewReminder(root, profile, files, loadState(root));
+  if (!res) return null;
   updateState(root, (s) => {
-    s.review = { ...(isObject(s.review) ? s.review : {}), reminded: rememberReview(reviewMemory(s), hit.remember) };
+    const review = isObject(s.review) ? { ...s.review } : {};
+    if (res.pending) review.pending = res.pending;
+    else delete review.pending;
+    if (res.remember) review.reminded = rememberReview(reviewMemory(s), res.remember);
+    s.review = review;
   });
-  return hit.reason;
+  return res.reason || null;
+}
+
+/**
+ * A review recorded by forge:review (state.review.done) is bound to the current work whatever the reminder
+ * switches say: a flag left while the reminder was off must not cover other work once it is on again. What
+ * waited for a plan belongs to the reviewed work, and with the reminder off nothing waits.
+ */
+function settleReview(root, enabled) {
+  const state = loadState(root);
+  const bound = bindReview(root, state);
+  if (!bound && (enabled || !isObject(state.review) || state.review.pending === undefined)) return;
+  updateState(root, (s) => {
+    const { done, pending, ...rest } = isObject(s.review) ? s.review : {};
+    s.review = bound ? { ...rest, reminded: bound } : rest;
+  });
 }
 
 /**
@@ -149,7 +159,7 @@ function remindersOnStop(root, profile, { docs, release, tdd, review }) {
       logError(root, 'stop:review', err);
     }
   }
-  if (!files.length) return null;
+  if (!files.length) return reviewReason;
   const reasons = [];
   if (docs) {
     try {
@@ -225,6 +235,11 @@ runHook('stop', async (input, root) => {
   }
 
   // Reminders must never cost the verify result: an error is logged and the turn ends as verify decided.
+  try {
+    settleReview(root, profile.review.remind !== false);
+  } catch (err) {
+    logError(root, 'stop:review-bind', err);
+  }
   const on = {
     docs: profile.docs.remind !== false,
     release: Boolean(profile.release) && profile.release.remind !== false,

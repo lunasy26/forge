@@ -142,7 +142,7 @@ The task tier and [`risky_paths`](profile.md#profile-fields) are read by the `fo
 - changed a file under `risky_paths` — patterns match regardless of letter case, like [`protected_files`](guards.md#file-guard);
 - or the task is tier 3 (`forge state get tier`) and changed code: a file outside `docs/**`, `*.md`, `**/*.md`, so the spec and plan of `/forge:plan` don't wake it.
 
-Files in `.forge/` never count. The turn ends with a `block`; the reason names the files (the risky ones first), then `and N more`:
+Files in `.forge/` never count. The turn ends with a `block`. The reason names the risky files (or, when there are none and the tier is 3, the code files), then `and N more`:
 
 ```text
 forge: this work changed risky paths (db/migrations/001.sql — risky_paths in the profile), and no review is recorded for it. Run /forge:review: for risky paths it adds the security pass. Or tell the user why this change needs no review.
@@ -150,9 +150,11 @@ forge: this work changed risky paths (db/migrations/001.sql — risky_paths in t
 
 **A recorded review.** At its record step [`/forge:review`](skills.md#forgereview) runs `forge state set stage review review.done true`. At the next stop the hook moves the `review.done` flag into its memory under the current work's key, and the reminder doesn't fire for this work again — fixes after the review included. The `review` stage can't serve for this: `forge:execute` sets it before the review.
 
-**Once per piece of work.** The work key is the branch name, plus the slug of an active task (`feature/x#auth`); on the default branch (`origin/HEAD`, otherwise `main`/`master`), on a detached `HEAD` and outside git it is `<branch|HEAD>@<commit>`, so once per commit there. The key goes into the `review.reminded` memory (the last 20) both when the reminder fires and when a review is recorded: once Claude has explained why no review is needed, later edits of the same work don't repeat it. A new branch, a new task from `/forge:plan` or a new commit on the default branch is new work.
+**Once per piece of work.** With an active task the work key is the branch and the task's slug (`feature/x#auth`, on the default branch `main#auth`). Without a task it is the branch name, and on the default branch (`origin/HEAD`, otherwise `main`/`master`), on a detached `HEAD` and outside git `<branch|HEAD>@<commit>`, so once per commit there. The key goes into the `review.reminded` memory (the last 20) both when the reminder fires and when a review is recorded: once Claude has explained why no review is needed, later edits of the same work don't repeat it. A new branch, a new task from `/forge:plan` or, without a task, a new commit on the default branch is new work.
 
-**While a plan is being executed** — stage `execute` with unchecked tasks in the `artifacts.plan` plan — the reminder stays quiet and remembers nothing: the review comes at the end, and [`/forge:execute`](skills.md#forgeexecute) calls it itself at tier 3. `review.remind: false` turns it off ([profile](profile.md#profile-fields)). Verification comes first, as for the other reminders. git (up to three short calls) runs only when the reminder is about to fire or a recorded review needs binding.
+**While a plan is being executed** — stage `execute` with unchecked tasks left in the `artifacts.plan` plan — the reminder waits: the review comes at the end, and [`/forge:execute`](skills.md#forgeexecute) calls it itself at tier 3. At later stops it keeps waiting only while the plan makes progress: at least one more task checked since the last stop. The files it found wait in `review.pending` under the work's key and come back in the reason once the plan is finished or stops making progress, even if the last window has no risky edits. An `execute` stage left over from an abandoned plan holds the reminder back for one stop at most. A recorded review covers what waited too; files of other work (the branch or the task changed) are dropped.
+
+`review.remind: false` turns it off ([profile](profile.md#profile-fields)); the hook binds a `review.done` flag to its work even while the reminder is off, so it can't cover other work later. Verification comes first, as for the other reminders. git (up to three short calls, one with an active task) runs only when the window calls for a review, something waits in `review.pending`, or a recorded review needs binding.
 
 ## Subagent metrics
 
