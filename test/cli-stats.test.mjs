@@ -9,7 +9,7 @@ import { appendAgentRecord } from '../lib/agents.mjs';
 const DAY = 24 * 60 * 60 * 1000;
 
 function dispatch(id, agent, model, effort, t, extra = {}) {
-  return { e: 'dispatch', t, id, agent, model, effort, resolved: null, mode: 'normal', bg: false, desc: 'x', ...extra };
+  return { e: 'dispatch', t, id, agent, model, effort, resolved: null, mode: 'normal', bg: true, desc: 'x', ...extra };
 }
 function stop(id, agent, t, extra = {}) {
   return { e: 'stop', t, id, agent, start: 0, end: 42000, ms: 42000, model: null, input: 1200, cache_write: 0, cache_read: 11100, output: 800, tools: 7, turns: 4, ...extra };
@@ -66,6 +66,33 @@ test('stats: a run without a stop record shows runs, — for the rest; off-table
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stdout, /^вне таблицы\s+0\/1\s+—\s+—\s+—\s+—\s+—$/m);
   assert.doesNotMatch(r.stdout, /без `forge route`/);
+});
+
+test('stats: a foreground call without a stop line is finished, with a note on the missing metrics', () => {
+  const dir = gitRepo();
+  writeProfile(dir, {});
+  appendAgentRecord(dir, dispatch('f1', 'web-fetch', null, null, Date.now(), { bg: false }));
+  appendAgentRecord(dir, dispatch('f2', 'web-fetch', 'sonnet', null, Date.now(), { bg: false }));
+  const r = runCli(['stats'], { cwd: dir });
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^web-fetch\s+2\/2\s+—\s+—\s+—\s+—\s+—$/m);
+  assert.match(r.stdout, /^Завершённых запусков без токенов и времени: 2 — по ним не пришло событие остановки субагента или его транскрипт не прочитан \(так бывает у вызовов агента не в фоне\)\.$/m);
+  const json = JSON.parse(runCli(['stats', '--json'], { cwd: dir }).stdout);
+  assert.equal(json.roles[0].no_metrics, 2);
+});
+
+test('stats: bare stop lines from older versions are not counted as runs', () => {
+  const dir = gitRepo();
+  writeProfile(dir, {});
+  const now = Date.now();
+  appendAgentRecord(dir, dispatch('a1', 'forge:scout', 'haiku', 'low', now - 1000));
+  appendAgentRecord(dir, stop('a1', 'forge:scout', now - 500));
+  for (const id of ['n1', 'n2', 'n3']) appendAgentRecord(dir, { e: 'stop', t: now, id, agent: null });
+  const r = runCli(['stats'], { cwd: dir });
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /Запусков субагентов: 1,/);
+  assert.doesNotMatch(r.stdout, /нет записи вызова/);
+  assert.doesNotMatch(r.stdout, /без токенов и времени/);
 });
 
 test('stats: a stop without a dispatch record is "no call record", not unrouted', () => {

@@ -179,8 +179,19 @@ test('stopRecord: needs agent_id, merges metrics', () => {
   assert.equal(rec.output, 12);
   assert.equal(rec.ms, 10000);
   assert.equal(stopRecord({ agent_id: 'a1', agent_transcript_path: file }, { now: 1, limit: 5 }).big, true);
-  assert.deepEqual(stopRecord({ agent_id: 'a1', agent_transcript_path: join(dir, 'gone.jsonl') }, { now: 7 }), { e: 'stop', t: 7, id: 'a1', agent: null });
-  assert.deepEqual(stopRecord({ agent_id: 'a1' }, { now: 7 }), { e: 'stop', t: 7, id: 'a1', agent: null });
+  // an agent type alone is enough: it joins the dispatch and marks the run finished
+  assert.deepEqual(stopRecord({ agent_id: 'a1', agent_type: 'forge:scout', agent_transcript_path: join(dir, 'gone.jsonl') }, { now: 7 }), { e: 'stop', t: 7, id: 'a1', agent: 'forge:scout' });
+  assert.deepEqual(stopRecord({ agent_id: 'a1', agent_type: 'forge:scout' }, { now: 7 }), { e: 'stop', t: 7, id: 'a1', agent: 'forge:scout' });
+  // metrics without an agent type are kept
+  assert.equal(stopRecord({ agent_id: 'a1', agent_transcript_path: file }, { now: 7 }).output, 12);
+});
+
+test('stopRecord: no agent type and no metrics -> nothing to record', () => {
+  const dir = tempDir();
+  assert.equal(stopRecord({ agent_id: 'a1' }, { now: 7 }), null);
+  assert.equal(stopRecord({ agent_id: 'a1', agent_type: '' }, { now: 7 }), null);
+  assert.equal(stopRecord({ agent_id: 'a1', agent_transcript_path: join(dir, 'gone.jsonl') }, { now: 7 }), null);
+  assert.equal(stopRecord({ agent_id: 'a1', agent_transcript_path: '' }, { now: 7 }), null);
 });
 
 // ---- append, rotate, read
@@ -265,14 +276,25 @@ test('readAgentRuns joins dispatch and stop across both files', () => {
   const dir = join(root, '.forge', 'log');
   const d1 = { e: 'dispatch', t: 100, id: 'a1', agent: 'forge:scout', model: 'haiku', effort: 'low', resolved: 'claude-haiku', mode: 'eco', bg: true, desc: 'one' };
   const s1 = { e: 'stop', t: 150, id: 'a1', agent: 'forge:scout', ms: 50, input: 1, cache_write: 2, cache_read: 3, output: 4, tools: 5, turns: 6 };
-  const d2 = { e: 'dispatch', t: 200, id: 'a2', agent: 'Explore', model: null, effort: null, resolved: null, mode: null, bg: false, desc: 'two' };
+  const d2 = { e: 'dispatch', t: 200, id: 'a2', agent: 'Explore', model: null, effort: null, resolved: null, mode: null, bg: true, desc: 'two' };
   const s3 = { e: 'stop', t: 400, id: 'a3', agent: 'forge:reviewer', big: true };
+  // a foreground call without a stop line has finished; a bare stop line (older versions) is no run
+  const d4 = { e: 'dispatch', t: 500, id: 'a4', agent: 'web-fetch', model: null, effort: null, resolved: null, mode: 'normal', bg: false, desc: 'four' };
+  const bare = { e: 'stop', t: 600, id: 'a5', agent: null };
+  // a bare stop line still marks a dispatched run finished
+  const d6 = { e: 'dispatch', t: 700, id: 'a6', agent: 'forge:scout', model: 'haiku', effort: 'low', resolved: null, mode: 'normal', bg: true, desc: 'six' };
+  const s6 = { e: 'stop', t: 800, id: 'a6', agent: null };
   write(dir, 'agents.1.jsonl', [JSON.stringify(d1), 'garbage', JSON.stringify(d2)].join('\n') + '\n');
-  write(dir, 'agents.jsonl', [JSON.stringify(s1), '{broken', JSON.stringify(s3)].join('\n') + '\n');
+  write(dir, 'agents.jsonl', [JSON.stringify(s1), '{broken', JSON.stringify(s3), JSON.stringify(d4), JSON.stringify(bare), JSON.stringify(d6), JSON.stringify(s6)].join('\n') + '\n');
 
   const runs = readAgentRuns(root);
-  assert.deepEqual(runs.map((r) => r.id), ['a1', 'a2', 'a3']);
-  const [a1, a2, a3] = runs;
+  assert.deepEqual(runs.map((r) => r.id), ['a1', 'a2', 'a3', 'a4', 'a6']);
+  const [a1, a2, a3, a4, a6] = runs;
+  assert.equal(a4.done, true);
+  assert.equal(a4.bg, false);
+  assert.equal(a4.ms, null);
+  assert.equal(a6.done, true);
+  assert.equal(a6.agent, 'forge:scout');
   assert.equal(a1.done, true);
   assert.equal(a1.t, 100);
   assert.equal(a1.agent, 'forge:scout');
@@ -294,7 +316,7 @@ test('readAgentRuns joins dispatch and stop across both files', () => {
   assert.equal(a3.t, 400);
   assert.equal(a3.big, true);
 
-  assert.deepEqual(readAgentRuns(root, { since: 150 }).map((r) => r.id), ['a2', 'a3']);
+  assert.deepEqual(readAgentRuns(root, { since: 150 }).map((r) => r.id), ['a2', 'a3', 'a4', 'a6']);
   assert.deepEqual(readAgentRuns(tempDir()), []);
 });
 
@@ -370,9 +392,10 @@ test('summarizeRuns: percentiles and averages over done runs only', () => {
   runs.push(mk(null, { done: false, ms: undefined, input: undefined, output: undefined, tools: undefined, cache_write: undefined, cache_read: undefined }));
   runs.push({ agent: 'Explore', done: false });
   runs.push({ agent: 'forge:implementer', model: 'sonnet', effort: 'high', mode: 'normal', done: true, big: true });
+  runs.push({ agent: 'web-fetch', model: null, effort: null, mode: 'normal', done: true, ms: null, input: null });
 
   const rows = summarizeRuns(routing, table, runs);
-  assert.deepEqual(rows.map((r) => r.role), ['scout', 'Explore', 'implementer']);
+  assert.deepEqual(rows.map((r) => r.role), ['scout', 'Explore', 'implementer', 'web-fetch']);
   const scout = rows[0];
   assert.equal(scout.runs, 11);
   assert.equal(scout.done, 10);
@@ -382,6 +405,7 @@ test('summarizeRuns: percentiles and averages over done runs only', () => {
   assert.equal(scout.output_avg, 550); // mean of 100..1000
   assert.equal(scout.tools_avg, 2);
   assert.equal(scout.big, 0);
+  assert.equal(scout.no_metrics, 0);
 
   const explore = rows[1];
   assert.equal(explore.runs, 1);
@@ -391,11 +415,18 @@ test('summarizeRuns: percentiles and averages over done runs only', () => {
   assert.equal(explore.input_avg, null);
   assert.equal(explore.output_avg, null);
   assert.equal(explore.tools_avg, null);
+  assert.equal(explore.no_metrics, 0); // not finished: nothing is missing yet
 
   const impl = rows[2];
   assert.equal(impl.big, 1);
   assert.equal(impl.done, 1);
   assert.equal(impl.ms_median, null);
+  assert.equal(impl.no_metrics, 0); // counted as big, not twice
+
+  const fetch = rows[3];
+  assert.equal(fetch.done, 1);
+  assert.equal(fetch.no_metrics, 1);
+  assert.equal(fetch.ms_median, null);
 });
 
 test('summarizeRuns: sorted by runs desc then role, averages rounded', () => {

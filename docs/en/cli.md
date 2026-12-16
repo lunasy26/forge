@@ -53,7 +53,7 @@ Gathers everything needed before integrating a finished branch and prints the ex
 
 ## `forge stats`
 
-Reads the log written by [subagent metrics](hooks.md#subagent-metrics) and shows, per role: runs (finished/total), median and p90 time, average input (including cache reads and writes), average output and the average number of tool calls. Time is the median and p90, tokens and tool calls are averages; all of it over finished runs only.
+Reads the log written by [subagent metrics](hooks.md#subagent-metrics) and shows, per role: runs (finished/total), median and p90 time, average input (including cache reads and writes), average output and the average number of tool calls. Time is the median and p90, tokens and tool calls are averages; all of it over finished runs only. A call that does not run in the background counts as finished even without a `stop` line ([why](hooks.md#subagent-metrics)).
 
 Claude Code's events carry no role, so it is inferred: the role in the [table](routing.md#models-by-mode) of the mode the call ran in whose agent and `model/effort` pair match. Special rows:
 
@@ -76,9 +76,9 @@ researcher            1/1  1m 35s  1m 35s      48.0k        2.6k         14
 without forge route   1/1  4m 00s  4m 00s     120.0k        9.0k         40
 ```
 
-Below the table come a line on how the columns are computed and hints when there are runs "without forge route", "no call record", "off the table" or with a transcript over 20 MB.
+Below the table come a line on how the columns are computed and hints when there are runs "without forge route", "no call record", "off the table", with a transcript over 20 MB or finished without tokens and time.
 
-`--json` prints `{since, runs, roles}`: `since` is the `--since` value or `null`, `runs` is the number of runs in the period, `roles` are the table rows in the same order, each `{role, runs, done, ms_median, ms_p90, input_avg, output_avg, tools_avg, big}` (time in ms, tokens as numbers, `null` when there are no finished runs; `big` counts runs without tokens because their transcript is over 20 MB). In `role` the special rows are keys, not labels: `unrouted` (without forge route), `unknown` (no call record), `off-table` (off the table).
+`--json` prints `{since, runs, roles}`: `since` is the `--since` value or `null`, `runs` is the number of runs in the period, `roles` are the table rows in the same order, each `{role, runs, done, ms_median, ms_p90, input_avg, output_avg, tools_avg, big, no_metrics}` (time in ms, tokens as numbers, `null` when there are no finished runs; `big` counts runs without tokens because their transcript is over 20 MB, `no_metrics` counts finished runs without time and tokens for other reasons). In `role` the special rows are keys, not labels: `unrouted` (without forge route), `unknown` (no call record), `off-table` (off the table).
 
 ## Message language
 

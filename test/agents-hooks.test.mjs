@@ -118,6 +118,14 @@ test('post-agent ignores other tools and malformed events', () => {
   assert.deepEqual(logLines(dir), []);
 });
 
+test('subagent-stop writes nothing for a bare event (no agent type, no transcript)', () => {
+  const dir = project();
+  const r = runHookScript('subagent-stop', { cwd: dir, hook_event_name: 'SubagentStop', agent_id: 'bare1' }, { projectDir: dir });
+  assert.equal(r.code, 0);
+  assert.equal(r.stdout, '');
+  assert.deepEqual(logLines(dir), []);
+});
+
 test('subagent-stop survives a missing transcript', () => {
   const dir = project();
   const r = runHookScript('subagent-stop', stopEvent(dir, join(dir, 'missing.jsonl')), { projectDir: dir });

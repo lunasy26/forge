@@ -20,7 +20,7 @@ test('stats: table, unrouted hint and period', () => {
   const dir = gitRepo();
   writeProfile(dir, {});
   const now = Date.now();
-  const d = (id, model, effort) => ({ e: 'dispatch', t: now - 100, id, agent: 'forge:scout', model, effort, resolved: null, mode: 'normal', bg: false, desc: '' });
+  const d = (id, model, effort) => ({ e: 'dispatch', t: now - 100, id, agent: 'forge:scout', model, effort, resolved: null, mode: 'normal', bg: true, desc: '' });
   const s = (id, ms) => ({ e: 'stop', t: now, id, agent: 'forge:scout', ms, input: 1000, cache_write: 0, cache_read: 0, output: 500, tools: 3, turns: 2 });
   appendAgentRecord(dir, d('a', 'haiku', 'low'));
   appendAgentRecord(dir, s('a', 65000));
@@ -37,6 +37,17 @@ test('stats: table, unrouted hint and period', () => {
   assert.match(r.stdout, /^without forge route\s+1\/1\s+9s/m);
   assert.match(r.stdout, /^off the table\s+0\/1\s+—/m);
   assert.match(r.stdout, /without `forge route`.*so they ran on the agent's default model\.$/m);
+});
+
+test('stats: a finished foreground call without metrics gets an English note', () => {
+  const dir = gitRepo();
+  writeProfile(dir, {});
+  appendAgentRecord(dir, { e: 'dispatch', t: Date.now(), id: 'f1', agent: 'web-fetch', model: null, effort: null, resolved: null, mode: 'normal', bg: false, desc: '' });
+  const r = runCli(['stats'], { cwd: dir });
+  assert.equal(r.code, 0, r.stderr);
+  assert.doesNotMatch(r.stdout, CYRILLIC);
+  assert.match(r.stdout, /^web-fetch\s+1\/1\s+—/m);
+  assert.match(r.stdout, /^1 finished run\(s\) have no tokens or time: no subagent stop event or readable transcript came for them \(this happens with agent calls that do not run in the background\)\.$/m);
 });
 
 test('stats: a stop without a dispatch record is "no call record"', () => {
